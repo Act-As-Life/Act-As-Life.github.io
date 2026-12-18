@@ -1,0 +1,198 @@
+{
+  "siteDescription": "Read and download scripts to rehearse, adapt or film. Open Scripts is a small project within Act As Life.",
+  "pages": {
+    "home": {
+      "title": "Open Scripts",
+      "description": "Read and download scripts to rehearse, adapt or film. Open Scripts is a small project within Act As Life."
+    },
+    "library": {
+      "title": "Scripts",
+      "description": "Read scripts online or download them for rehearsal, teaching or filming. Check each script’s language, roles, running time and licence."
+    },
+    "contribute": {
+      "title": "Contribute",
+      "description": "How to send in a script or add a link to a recording of a scene."
+    },
+    "licences": {
+      "title": "Licences",
+      "description": "Check how you can use a script, credit its writer and reuse a recording. Scripts, recordings and website code have separate licences."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page could not be found. Go to the script library or the home page."
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "scripts": "Scripts",
+    "contribute": "Contribute",
+    "licences": "Licences",
+    "label": "Main navigation",
+    "skip": "Skip to content",
+    "homeLabel": "Act As Life home",
+    "language": "Choose language"
+  },
+  "footer": {
+    "about": "A small project about acting and scriptwriting.",
+    "github": "Project on GitHub",
+    "scriptRights": "Check each script’s licence.",
+    "recordingRights": "Recordings have separate rights."
+  },
+  "home": {
+    "eyebrow": "Act As Life / Open Scripts",
+    "sloganFirst": "One script.",
+    "sloganSecond": "Many interpretations.",
+    "intro": "Find scripts to read, download, rehearse, adapt or film. Each script has a licence that explains how you can use it.",
+    "browse": "Browse scripts",
+    "aboutLabel": "About the project",
+    "aboutFirst": "About",
+    "aboutSecond": "Open Scripts",
+    "about": [
+      "Act As Life is a small, independent project about acting and scriptwriting. Open Scripts is a library for scripts shared under Creative Commons licences.",
+      "Seeing how other people play a scene can be useful when you’re working on it yourself. Each script page has room for recordings alongside the text, so actors, filmmakers and teachers can compare different approaches.",
+      "You don’t need an account to read or download anything here."
+    ],
+    "libraryLabel": "In the library",
+    "libraryTitle": "Scripts",
+    "allScripts": "All scripts",
+    "example": "For now, there’s an AI-generated example script. It shows how the text, downloads and recording entries are presented.",
+    "contributeLabel": "Contribute",
+    "shareFirst": "Share",
+    "shareSecond": "a script",
+    "share": "If you’ve written a scene and would like others to use it, you can send it in.",
+    "send": "How to send it in",
+    "processLabel": "Using the library",
+    "processTitle": "Read, rehearse or film",
+    "steps": [
+      {
+        "title": "Read and download",
+        "text": "Choose a script and download the PDF or editable file. Check its licence before using it."
+      },
+      {
+        "title": "Work on the scene",
+        "text": "Rehearse it, adapt it or film it. Try it with other actors or use it in a class."
+      },
+      {
+        "title": "Share a recording",
+        "text": "Post your recording on YouTube or Vimeo and link to the script. Send in the video link to have it listed on the script’s page."
+      }
+    ]
+  },
+  "library": {
+    "eyebrow": "Open Scripts",
+    "first": "Script",
+    "second": "library",
+    "intro": "Read a script online or download it as a PDF. An editable version is included when available. You’ll find the language, number of roles and approximate running time below.",
+    "count": "Scripts listed:",
+    "example": "Includes an example script",
+    "share": "Have a script you’d like to share?",
+    "send": "Here’s how to send it in"
+  },
+  "contribute": {
+    "eyebrow": "Contribute",
+    "first": "Share a script",
+    "second": "or a recording",
+    "intro": "If you have a text or a filmed scene you’d like to add, here’s what to send.",
+    "body": [
+      "<h2>Send a script</h2>",
+      "<p>You can send in something you wrote, or a script you have permission to publish under an open licence. Include:</p>",
+      "<ul>\n<li>The title and the writer’s name.</li>\n<li>A short description, language and genre.</li>\n<li>The number of roles and approximate running time.</li>\n<li>A PDF and, if you have one, an editable version.</li>\n<li>The licence and the credit you want people to use.</li>\n</ul>",
+      "<p><a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a> is the suggested licence. Read its terms before choosing it. Each script can have its own licence.</p>",
+      "<p><a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io/issues\">Open an issue on GitHub</a> with these details and the files, or links to them. If you’re comfortable editing repository files, you can send a pull request instead. Submissions are checked before they’re added to the site.</p>",
+      "<p>You’ll need a GitHub account to contribute this way.</p>",
+      "<h2 id=\"share-an-interpretation\">Send a recording link</h2>",
+      "<ol>\n<li>Check the script’s licence and follow its credit requirements.</li>\n<li>Upload your recording to a site such as YouTube or Vimeo. Make sure you have permission to share the recording, including the music and the people in it.</li>\n<li>In the video description, credit the script and writer, link to the script’s page and licence, and say what you changed as required by the licence.</li>\n<li>Send the video link through a GitHub issue or pull request. Include the script page, a title, a short description, the participants’ names and roles, and the publication date.</li>\n</ol>",
+      "<p>The script page can then link back to your video. Recordings stay on the site where you upload them. They don’t have to use the same licence as the script; state the recording’s terms there.</p>",
+      "<h2>Credits and personal details</h2>",
+      "<p>Check that everyone named in a submission is happy to be credited. Only send the details needed for the listing, without private or sensitive information.</p>",
+      "<h2>Adding files directly</h2>",
+      "<p>The <a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io#readme\">README on GitHub</a> explains the file format and how to add scripts and recordings. You don’t need to change the page templates or code.</p>"
+    ]
+  },
+  "licences": {
+    "eyebrow": "Using the material",
+    "first": "Licences",
+    "second": "and credits",
+    "intro": "Check the licence on the script’s page before adapting, performing, filming or sharing it.",
+    "body": [
+      "<h2>Script licences</h2>",
+      "<p>The suggested licence is <a href=\"https://creativecommons.org/licenses/by/4.0/\">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. It lets you copy, share and adapt the text, including for commercial use, as long as you follow its terms.</p>",
+      "<p>Those terms include giving appropriate credit, linking to the licence and saying whether you changed the text. Read the linked licence for the full conditions. Other rights, including privacy rights, may also affect how a work can be used.</p>",
+      "<p>Each script lists its own licence. Check that specific licence rather than assuming it’s the same for every text.</p>",
+      "<h3>How to credit a script</h3>",
+      "<p>You can use this as a starting point, replacing the brackets with the relevant details:</p>",
+      "<blockquote>",
+      "<p>“[Script title]” by [Author], licensed under [licence name and link]. Original: [script page URL]. Changes: [describe your changes, or say the text is unchanged].</p>\n</blockquote>",
+      "<p>Follow the script’s licence and any credit details supplied by the writer.</p>",
+      "<h2>Recordings</h2>",
+      "<p>A script’s licence doesn’t automatically apply to a recording of it. Check the video’s own terms before reusing its picture, sound or other material. Recordings are hosted on external sites.</p>",
+      "<h2>Website code</h2>",
+      "<p>A licence for the website’s code hasn’t been chosen yet. The code is published on GitHub, but that alone doesn’t give permission to reuse it. Script licences don’t cover the code. The repository’s README lists the current status.</p>",
+      "<h2>The example script</h2>",
+      "<p>The example was generated with AI to show how the site works. It is offered under CC BY 4.0 to the extent copyright applies. Its recording entry uses placeholder credits and has no video.</p>"
+    ]
+  },
+  "notFound": {
+    "first": "Page",
+    "second": "not found",
+    "intro": "This link doesn’t lead to a page. Go to the",
+    "library": "script library",
+    "or": "or return to",
+    "home": "the home page"
+  },
+  "card": {
+    "example": "Example script",
+    "script": "Script",
+    "details": "Script details",
+    "role": "role",
+    "roles": "roles",
+    "about": "About",
+    "minutes": "min",
+    "read": "Read script",
+    "readLabel": "Read"
+  },
+  "script": {
+    "example": "Example script.",
+    "notice": "This script was generated with AI to show how the site works. The recording entry below uses placeholder credits and has no video.",
+    "info": "Script information",
+    "language": "Original language",
+    "roles": "Roles",
+    "duration": "Approximate duration",
+    "minutes": "minutes",
+    "genre": "Genre",
+    "licence": "Script licence",
+    "downloads": "Downloads",
+    "download": "Download",
+    "pdf": "Download PDF",
+    "markdown": "Download editable Markdown",
+    "creditFirst": "Credit the writer and link to",
+    "creditLink": "this script",
+    "creditLast": "in your video description. Follow the script’s licence.",
+    "videoLabel": "Video links",
+    "recordings": "Recorded interpretations",
+    "send": "Send a recording link",
+    "watchInfo": "Watch recordings on the sites where they were uploaded. Check the video’s own terms before reusing it.",
+    "exampleEntry": "Example entry · No recording",
+    "exampleTitle": "Example recording entry",
+    "exampleDescription": "For a real recording, this paragraph can describe how the scene was approached or filmed.",
+    "exampleAuthor": "Act As Life — AI-generated example",
+    "exampleCredits": [
+      {
+        "name": "[Actor name]",
+        "role": "Performer — A"
+      },
+      {
+        "name": "[Actor name]",
+        "role": "Performer — B"
+      },
+      {
+        "name": "[Director name]",
+        "role": "Director"
+      }
+    ],
+    "published": "Published",
+    "watch": "Watch recording",
+    "future": "When a recording is added, its video link and publication date appear here.",
+    "empty": "No recordings have been added yet."
+  }
+}

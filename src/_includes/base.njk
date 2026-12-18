@@ -1,33 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ locale }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ title }} · Act As Life</title>
-  <meta name="description" content="{{ description or site.description }}">
-  <link rel="canonical" href="{{ page.url | absolute }}">
-  <meta property="og:title" content="{{ title }} · Act As Life">
-  <meta property="og:description" content="{{ description or site.description }}">
+  <title>{{ pageTitle }} · Act As Life</title>
+  <meta name="description" content="{{ pageDescription or t.siteDescription }}">
+  <link rel="canonical" href="{% if page.url == '/' %}{{ '/' | absolute }}{% else %}{{ route | localizedUrl(locale) | absolute }}{% endif %}">
+  {% for language in languages %}<link rel="alternate" hreflang="{{ language.code }}" href="{{ route | localizedUrl(language.code) | absolute }}">
+  {% endfor %}<link rel="alternate" hreflang="x-default" href="{% if route == '' %}{{ '/' | absolute }}{% else %}{{ route | localizedUrl('en') | absolute }}{% endif %}">
+  <meta property="og:title" content="{{ pageTitle }} · Act As Life">
+  <meta property="og:description" content="{{ pageDescription or t.siteDescription }}">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="{{ page.url | absolute }}">
+  <meta property="og:url" content="{{ route | localizedUrl(locale) | absolute }}">
+  <meta property="og:locale" content="{{ locale | socialLocale }}">
   <link rel="icon" href="/assets/filmbadge.png" type="image/png">
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/language.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{{ t.nav.skip }}</a>
   <header class="site-header wrap">
-    <a class="wordmark" href="/" aria-label="Act As Life home"><img class="site-logo" src="/assets/filmbadge.png" alt="Act As Life" width="96" height="96"><span>Open Scripts</span></a>
-    <nav aria-label="Main navigation">
-      <a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
-      <a href="/scripts/"{% if page.url == "/scripts/" or scriptLanguage %} aria-current="page"{% endif %}>Scripts</a>
-      <a href="/contribute/"{% if page.url == "/contribute/" %} aria-current="page"{% endif %}>Contribute</a>
-      <a href="/licences/"{% if page.url == "/licences/" %} aria-current="page"{% endif %}>Licences</a>
-    </nav>
+    <a class="wordmark" href="{{ '' | localizedUrl(locale) }}" aria-label="{{ t.nav.homeLabel }}"><img class="site-logo" src="/assets/filmbadge.png" alt="Act As Life" width="96" height="96"><span>Open Scripts</span></a>
+    <div class="header-links">
+      <nav aria-label="{{ t.nav.label }}">
+        <a href="{{ '' | localizedUrl(locale) }}"{% if pageKey == 'home' %} aria-current="page"{% endif %}>{{ t.nav.home }}</a>
+        <a href="{{ 'scripts/' | localizedUrl(locale) }}"{% if pageKey == 'library' or pageKey == 'script' %} aria-current="page"{% endif %}>{{ t.nav.scripts }}</a>
+        <a href="{{ 'contribute/' | localizedUrl(locale) }}"{% if pageKey == 'contribute' %} aria-current="page"{% endif %}>{{ t.nav.contribute }}</a>
+        <a href="{{ 'licences/' | localizedUrl(locale) }}"{% if pageKey == 'licences' %} aria-current="page"{% endif %}>{{ t.nav.licences }}</a>
+      </nav>
+      <nav class="language-switch" aria-label="{{ t.nav.language }}">
+        {% for language in languages %}<a href="{{ route | localizedUrl(language.code) }}" lang="{{ language.code }}" hreflang="{{ language.code }}" data-language="{{ language.code }}" aria-label="{{ language.name }}"{% if locale == language.code %} aria-current="true"{% endif %}>{{ language.label }}</a>{% if not loop.last %}<span aria-hidden="true">/</span>{% endif %}{% endfor %}
+      </nav>
+    </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">{{ content | safe }}</main>
   <footer class="site-footer wrap">
-    <div><a class="footer-brand" href="/">Act As Life</a><p>A small project about acting and scriptwriting.</p></div>
-    <div><a href="{{ site.repository }}">Project on GitHub ↗</a><p>Check each script’s licence.<br>Recordings have separate rights.</p></div>
+    <div><a class="footer-brand" href="{{ '' | localizedUrl(locale) }}">Act As Life</a><p>{{ t.footer.about }}</p></div>
+    <div><a href="{{ site.repository }}">{{ t.footer.github }} ↗</a><p>{{ t.footer.scriptRights }}<br>{{ t.footer.recordingRights }}</p></div>
   </footer>
 </body>
 </html>

@@ -1,8 +1,13 @@
 ---
 layout: base.njk
-title: Page not found
-description: This page could not be found. Go to the script library or the home page.
-permalink: /404.html
+pageKey: notFound
 eleventyExcludeFromCollections: true
+routeSuffix: "404.html"
+pagination:
+  data: pageVariants
+  size: 1
+  alias: variant
+  addAllPagesToCollections: true
+permalink: "/{{ variant.prefix }}404.html"
 ---
-<header class="page-heading"><p class="eyebrow">404</p><h1>Page<br><em>not found</em></h1><p>This link doesn’t lead to a page. Go to the <a href="/scripts/">script library</a> or return to <a href="/">the home page</a>.</p></header>
+<header class="page-heading"><p class="eyebrow">404</p><h1>{{ t.notFound.first }}<br><em>{{ t.notFound.second }}</em></h1><p>{{ t.notFound.intro }} <a href="{{ 'scripts/' | localizedUrl(locale) }}">{{ t.notFound.library }}</a> {{ t.notFound.or }} <a href="{{ '' | localizedUrl(locale) }}">{{ t.notFound.home }}</a>.</p></header>

@@ -20,30 +20,34 @@ npm run build  # generates _site/
 npm run check  # builds, then checks local links, anchors and essential output
 ```
 
-Only Eleventy is a direct dependency. There is no client-side JavaScript, database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
+Only Eleventy is a direct dependency. A small client-side script chooses the interface language at the root and saves explicit language choices. There is no database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
 
 ## Information architecture
 
 | URL | Purpose |
 | --- | --- |
-| `/` | Introduce Open Scripts within Act As Life |
-| `/scripts/` | List scripts and their key metadata |
-| `/scripts/<filename>/` | Script, downloads, licence and interpretations |
-| `/contribute/` | Explain script and recording contributions |
-| `/licences/` | Explain the separate rights for scripts, recordings and code |
+| `/` | Choose interface language; English fallback without JavaScript |
+| `/sv/scripts/` and `/en/scripts/` | List scripts and their key metadata |
+| `/sv/scripts/<filename>/` and `/en/scripts/<filename>/` | Script, downloads, licence and interpretations |
+| `/sv/contribute/` and `/en/contribute/` | Explain script and recording contributions |
+| `/sv/licences/` and `/en/licences/` | Explain the separate rights for scripts, recordings and code |
 
-The initial interface is English. A script can use any language: `scriptLanguage` is its language tag, and `languageName` is its English display name. Script text and title carry the appropriate HTML `lang` attribute. Translation of the interface is deliberately outside this version.
+The interface is available in Swedish and English. Every script appears in both libraries in its original language, with the appropriate HTML `lang` attribute. Old unprefixed URLs remain available in English. See [LanguagesSipport.md](LanguagesSipport.md) for language selection, translations and adding languages.
 
 ```text
 src/
   _data/site.json           Site name, canonical URL and repository
+  _data/languages.json      Supported interface languages
+  _data/translations/       English and Swedish interface text
+  src.11tydata.js           Shared language and page metadata
   _includes/               Shared layouts and script card
-  assets/                  CSS and favicon
+  assets/                  CSS, logo and language-selection script
   downloads/               PDFs and optional editable files
   scripts/                 One Markdown file per script
   index.njk                Home
-  contribute.md            Contribution guide
-  licences.md              Licence information
+  contribute.njk           Shared contribution page
+  licences.njk             Shared licence page
+  script-pages.njk          Localized script pages
 tools/
   validate.mjs             Checks script metadata during every build
   check.mjs                Checks generated pages and local links
@@ -119,7 +123,7 @@ The initial sample contains a separate `example: true` interpretation with place
 
 ## Publish on GitHub Pages
 
-The target repository is `Act-As-Life/Act-As-Life.github.io`. Its root URL is `https://act-as-life.github.io/`; this configuration intentionally targets an organisation site, without a repository subpath.
+The target repository is `Act-As-Life/Act-As-Life.github.io`, served at `https://actaslife.org/` through GitHub Pages. This configuration uses root-relative paths, without a repository subpath.
 
 1. Push this project to the `main` branch of that repository.
 2. In GitHub, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. A repository administrator can also configure this via the GitHub API.
@@ -135,7 +139,7 @@ For a different domain, update `src/_data/site.json` and the Pages domain settin
 - An editorial design uses system serif and sans-serif fonts, warm paper tones, fine rules and restrained red accents. No external image or font downloads are needed.
 - Semantic landmarks, a skip link, visible keyboard focus, responsive layouts, language markup and reduced-motion support are included. Check the experience with real users and assistive technology as content grows; this is not a formal accessibility certification.
 - Titles, descriptions, canonical URLs, Open Graph metadata, `robots.txt` and a sitemap support indexing. Example content is labelled visibly rather than presented as a real collection.
-- Interpretations live with their script. A separate data store would add complexity without a present need. Filtering, accounts, search, ratings, translations of the interface and video embeds are deferred.
+- Interpretations live with their script. A separate data store would add complexity without a present need. Filtering, accounts, search, ratings and video embeds are deferred.
 - Contributions use GitHub issues or pull requests and editorial review. No submission form or automated publishing is implied.
 - Original brief: the local project folder was empty and the remote repository did not yet exist. The repository was then created and cloned at the owner's request.
 

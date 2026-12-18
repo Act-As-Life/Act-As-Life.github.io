@@ -1,0 +1,197 @@
+{
+  "siteDescription": "Läs och ladda ner manus att öva på, bearbeta eller filma. Open Scripts är ett litet projekt inom Act As Life.",
+  "pages": {
+    "home": {
+      "title": "Open Scripts",
+      "description": "Läs och ladda ner manus att öva på, bearbeta eller filma. Open Scripts är ett litet projekt inom Act As Life."
+    },
+    "library": {
+      "title": "Manus",
+      "description": "Läs manus på nätet eller ladda ner dem för att öva, undervisa eller filma. Se språk, antal roller, speltid och licens för varje manus."
+    },
+    "contribute": {
+      "title": "Bidra",
+      "description": "Så skickar du in ett manus eller en länk till en inspelad scen."
+    },
+    "licences": {
+      "title": "Licenser",
+      "description": "Om att använda manus, ange författare och återanvända inspelningar. Manus, inspelningar och webbplatsens kod har separata licenser."
+    },
+    "notFound": {
+      "title": "Sidan hittades inte",
+      "description": "Sidan kunde inte hittas. Gå till manusbiblioteket eller startsidan."
+    }
+  },
+  "nav": {
+    "home": "Start",
+    "scripts": "Manus",
+    "contribute": "Bidra",
+    "licences": "Licenser",
+    "label": "Huvudmeny",
+    "skip": "Hoppa till innehållet",
+    "homeLabel": "Act As Life, startsida",
+    "language": "Välj språk"
+  },
+  "footer": {
+    "about": "Ett litet projekt om skådespeleri och manusförfattande.",
+    "github": "Projektet på GitHub",
+    "scriptRights": "Se licensen för varje manus.",
+    "recordingRights": "Inspelningar har egna rättigheter."
+  },
+  "home": {
+    "eyebrow": "Act As Life / Open Scripts",
+    "sloganFirst": "Ett manus.",
+    "sloganSecond": "Många tolkningar.",
+    "intro": "Här finns manus att läsa, ladda ner, öva på, bearbeta eller filma. Licensen för varje manus beskriver hur du får använda det.",
+    "browse": "Bläddra bland manus",
+    "aboutLabel": "Om projektet",
+    "aboutFirst": "Om",
+    "aboutSecond": "Open Scripts",
+    "about": [
+      "Act As Life är ett litet, självständigt projekt om skådespeleri och manusförfattande. I manusbiblioteket Open Scripts delas manus med Creative Commons-licenser.",
+      "Det kan vara användbart att se hur andra spelar en scen som man själv arbetar med. På varje manussida finns plats för inspelningar, så att skådespelare, filmskapare och lärare kan se olika sätt att ta sig an texten.",
+      "Du behöver inget konto för att läsa eller ladda ner något här."
+    ],
+    "libraryLabel": "I biblioteket",
+    "libraryTitle": "Manus",
+    "allScripts": "Alla manus",
+    "example": "Än så länge finns ett AI-genererat exempelmanus. Det visar hur texten, nedladdningarna och länkarna till inspelningar presenteras.",
+    "contributeLabel": "Bidra",
+    "shareFirst": "Dela",
+    "shareSecond": "ett manus",
+    "share": "Har du skrivit en scen som du vill låta andra använda? Då får du gärna skicka in den.",
+    "send": "Så skickar du in",
+    "processLabel": "Använd biblioteket",
+    "processTitle": "Läs, öva eller filma",
+    "steps": [
+      {
+        "title": "Läs och ladda ner",
+        "text": "Välj ett manus och ladda ner PDF-filen eller en redigerbar version. Läs licensen innan du använder texten."
+      },
+      {
+        "title": "Arbeta med scenen",
+        "text": "Öva, bearbeta eller filma den. Prova tillsammans med andra skådespelare eller använd den i undervisningen."
+      },
+      {
+        "title": "Dela en inspelning",
+        "text": "Lägg upp inspelningen på YouTube eller Vimeo och länka till manuset. Skicka in videolänken så att den kan läggas till på manussidan."
+      }
+    ]
+  },
+  "library": {
+    "eyebrow": "Open Scripts",
+    "first": "Manus",
+    "second": "att arbeta med",
+    "intro": "Läs ett manus här på sidan eller ladda ner det som PDF. Om det finns en redigerbar version kan du ladda ner den också. Nedan ser du språk, antal roller och ungefärlig speltid.",
+    "count": "Antal manus:",
+    "example": "Innehåller ett exempelmanus",
+    "share": "Har du ett manus du vill dela?",
+    "send": "Så skickar du in det"
+  },
+  "contribute": {
+    "eyebrow": "Bidra",
+    "first": "Dela ett manus",
+    "second": "eller en inspelning",
+    "intro": "Vill du lägga till en text eller en filmad scen? Här står vad du behöver skicka med.",
+    "body": [
+      "<h2>Skicka in ett manus</h2>",
+      "<p>Du kan skicka in något du själv har skrivit, eller ett manus som du har tillstånd att publicera med en öppen licens. Ta med:</p>",
+      "<ul><li>Titel och författarens namn.</li><li>En kort beskrivning, språk och genre.</li><li>Antal roller och ungefärlig speltid.</li><li>En PDF och, om du har det, en redigerbar version.</li><li>Licens och hur du vill att författaren och källan anges.</li></ul>",
+      "<p>Den föreslagna licensen är <a href=\"https://creativecommons.org/licenses/by/4.0/deed.sv\">CC BY 4.0</a>. Läs villkoren innan du väljer den. Varje manus kan ha en egen licens.</p>",
+      "<p><a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io/issues\">Öppna ett ärende på GitHub</a> med uppgifterna och filerna, eller länkar till dem. Om du är van vid att redigera filer i ett repository kan du göra en pull request i stället. Bidrag gås igenom innan de läggs till på webbplatsen.</p>",
+      "<p>Du behöver ett GitHub-konto för att bidra på det här sättet.</p>",
+      "<h2 id=\"share-an-interpretation\">Skicka en länk till en inspelning</h2>",
+      "<ol><li>Läs manusets licens och följ kraven på hur författare och källa ska anges.</li><li>Lägg upp inspelningen på till exempel YouTube eller Vimeo. Se till att du har tillstånd att dela den, även när det gäller musik och medverkande.</li><li>Ange manusets titel och författare i videobeskrivningen. Länka till manussidan och licensen och ange eventuella ändringar enligt licensens krav.</li><li>Skicka videolänken i ett ärende eller en pull request på GitHub. Ta med länken till manussidan, en titel, en kort beskrivning, de medverkandes namn och funktioner samt publiceringsdatum.</li></ol>",
+      "<p>Manussidan kan sedan länka tillbaka till videon. Inspelningen ligger kvar där du laddade upp den. Den behöver inte ha samma licens som manuset. Ange villkoren för inspelningen på videosidan.</p>",
+      "<h2>Namn och personuppgifter</h2>",
+      "<p>Stäm av att alla som nämns i bidraget vill stå med. Skicka bara de uppgifter som behövs för presentationen och undvik privata eller känsliga uppgifter.</p>",
+      "<h2>Lägga till filer direkt</h2>",
+      "<p>I <a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io#readme\">README på GitHub</a> beskrivs filformatet och hur du lägger till manus och inspelningar. Du behöver inte ändra sidmallar eller kod.</p>"
+    ]
+  },
+  "licences": {
+    "eyebrow": "Använda materialet",
+    "first": "Licenser",
+    "second": "och källangivelser",
+    "intro": "Läs licensen på manussidan innan du bearbetar, framför, filmar eller delar texten.",
+    "body": [
+      "<h2>Manusens licenser</h2>",
+      "<p>Den föreslagna licensen är <a href=\"https://creativecommons.org/licenses/by/4.0/deed.sv\">Creative Commons Erkännande 4.0 Internationell (CC BY 4.0)</a>. Den låter dig kopiera, dela och bearbeta texten, även för kommersiella ändamål, så länge du följer villkoren.</p>",
+      "<p>Du behöver bland annat ange författare och källa på ett lämpligt sätt, länka till licensen och ange om du har ändrat texten. Läs de fullständiga villkoren via länken. Andra rättigheter, till exempel sådana som rör personlig integritet, kan också påverka hur ett verk får användas.</p>",
+      "<p>Varje manus har sin egen licens. Kontrollera just det manus du vill använda.</p>",
+      "<h3>Så kan du ange författare och källa</h3>",
+      "<p>Du kan utgå från det här exemplet och ersätta hakparenteserna med rätt uppgifter:</p>",
+      "<blockquote><p>”[Manusets titel]” av [Författare], med licensen [licensens namn och länk]. Original: [manussidans adress]. Ändringar: [beskriv dina ändringar eller ange att texten är oförändrad].</p></blockquote>",
+      "<p>Följ manusets licens och eventuella uppgifter från författaren om hur namn och källa ska anges.</p>",
+      "<h2>Inspelningar</h2>",
+      "<p>Manusets licens gäller inte automatiskt för en inspelning. Kontrollera videons egna villkor innan du återanvänder bild, ljud eller annat material från den. Inspelningarna ligger på externa webbplatser.</p>",
+      "<h2>Webbplatsens kod</h2>",
+      "<p>Någon licens för webbplatsens kod har inte valts ännu. Koden finns på GitHub, men det ger i sig inte tillstånd att återanvända den. Manusens licenser gäller inte för koden. Aktuell information finns i repositoryts README.</p>",
+      "<h2>Exempelmanuset</h2>",
+      "<p>Exempelmanuset har genererats med AI för att visa hur webbplatsen fungerar. Det erbjuds med CC BY 4.0 i den mån upphovsrätt gäller. Exemplet på en inspelning innehåller platshållare för medverkande och saknar video.</p>"
+    ]
+  },
+  "notFound": {
+    "first": "Sidan",
+    "second": "hittades inte",
+    "intro": "Den här länken leder inte till någon sida. Gå till",
+    "library": "manusbiblioteket",
+    "or": "eller tillbaka till",
+    "home": "startsidan"
+  },
+  "card": {
+    "example": "Exempelmanus",
+    "script": "Manus",
+    "details": "Om manuset",
+    "role": "roll",
+    "roles": "roller",
+    "about": "Cirka",
+    "minutes": "min",
+    "read": "Läs manuset",
+    "readLabel": "Läs"
+  },
+  "script": {
+    "example": "Exempelmanus.",
+    "notice": "Det här manuset har genererats med AI för att visa hur webbplatsen fungerar. Exemplet på en inspelning nedan har platshållare för medverkande och saknar video.",
+    "info": "Om manuset",
+    "language": "Originalspråk",
+    "roles": "Roller",
+    "duration": "Ungefärlig speltid",
+    "minutes": "minuter",
+    "genre": "Genre",
+    "licence": "Manusets licens",
+    "downloads": "Ladda ner",
+    "download": "Ladda ner",
+    "pdf": "Ladda ner PDF",
+    "markdown": "Ladda ner redigerbar Markdown",
+    "creditFirst": "Ange författaren och länka till",
+    "creditLink": "det här manuset",
+    "creditLast": "i videobeskrivningen. Följ manusets licens.",
+    "videoLabel": "Videolänkar",
+    "recordings": "Inspelade tolkningar",
+    "send": "Skicka en videolänk",
+    "watchInfo": "Se inspelningarna där de har laddats upp. Läs videons egna villkor innan du återanvänder den.",
+    "exampleEntry": "Exempel · Ingen inspelning",
+    "exampleTitle": "Exempel på en inspelning",
+    "exampleDescription": "Här kan en riktig inspelning beskrivas, till exempel hur scenen spelades eller filmades.",
+    "exampleAuthor": "Act As Life — AI-genererat exempel",
+    "exampleCredits": [
+      {
+        "name": "[Skådespelarens namn]",
+        "role": "Skådespelare — A"
+      },
+      {
+        "name": "[Skådespelarens namn]",
+        "role": "Skådespelare — B"
+      },
+      {
+        "name": "[Regissörens namn]",
+        "role": "Regissör"
+      }
+    ],
+    "published": "Publicerad",
+    "watch": "Se inspelningen",
+    "future": "När en inspelning läggs till visas videolänken och publiceringsdatumet här.",
+    "empty": "Inga inspelningar har lagts till ännu."
+  }
+}

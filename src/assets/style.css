@@ -659,3 +659,33 @@ nav a[aria-current] {
     color:inherit
   }
 }
+
+/* Language links share the header without changing the main navigation. */
+.header-links {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:12px
+}
+.language-switch {
+  gap:8px;
+  font-size:.72rem;
+  line-height:1
+}
+.language-switch a {
+  padding:5px 0
+}
+.language-switch span {
+  padding:5px 0;
+  color:var(--muted)
+}
+@media(max-width:580px) {
+  .header-links {
+    width:100%
+  }
+  .language-switch {
+    width:auto;
+    justify-content:flex-end;
+    gap:8px
+  }
+}

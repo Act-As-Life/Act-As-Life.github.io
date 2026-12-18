@@ -6,8 +6,12 @@
   "scripts": {
     "start": "eleventy --serve",
     "build": "eleventy",
-    "check": "npm run build && node tools/check.mjs"
+    "check": "npm run build && node tools/check.mjs && node --test tools/language.test.mjs"
   },
-  "engines": { "node": ">=22" },
-  "devDependencies": { "@11ty/eleventy": "3.1.8" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8"
+  }
 }

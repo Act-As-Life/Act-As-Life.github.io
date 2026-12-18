@@ -1,0 +1,14 @@
+---
+layout: base.njk
+pageKey: licences
+routeSuffix: "licences/"
+pagination:
+  data: pageVariants
+  size: 1
+  alias: variant
+  addAllPagesToCollections: true
+permalink: "/{{ variant.prefix }}licences/"
+---
+{% set section = t.licences %}
+<header class="page-heading"><p class="eyebrow">{{ section.eyebrow }}</p><h1>{{ section.first }}<br><em>{{ section.second }}</em></h1><p>{{ section.intro }}</p></header>
+<div class="prose">{% for block in section.body %}{{ block | safe }}{% endfor %}</div>

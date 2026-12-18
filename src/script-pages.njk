@@ -1,0 +1,13 @@
+---
+layout: base.njk
+pageKey: script
+pagination:
+  data: collections.scriptVersions
+  size: 1
+  alias: edition
+  addAllPagesToCollections: true
+permalink: "/{{ edition.locale }}/scripts/{{ edition.script.fileSlug }}/"
+---
+{% set work = edition.script.data %}
+{% set scriptBody = edition.script.templateContent %}
+{% include "script-content.njk" %}

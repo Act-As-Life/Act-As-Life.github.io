@@ -1,4 +1,5 @@
 {
   "layout": "script.njk",
+  "pageKey": "script",
   "permalink": "/scripts/{{ page.fileSlug }}/"
 }
