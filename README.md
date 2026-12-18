@@ -1,0 +1,154 @@
+# Act As Life — Open Scripts
+
+**One script. Many interpretations.**
+
+An open script library for actors, filmmakers and teachers. Scripts and their recorded interpretations link to each other, making different readings of the same text discoverable.
+
+## Run locally
+
+Use Node.js 24 LTS (Node 22 or later is supported) and npm.
+
+```sh
+npm ci
+npm start
+```
+
+Open the local address printed by Eleventy, normally `http://localhost:8080`.
+
+```sh
+npm run build  # generates _site/
+npm run check  # builds, then checks local links, anchors and essential output
+```
+
+Only Eleventy is a direct dependency. There is no client-side JavaScript, database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
+
+## Information architecture
+
+| URL | Purpose |
+| --- | --- |
+| `/` | Introduce Open Scripts within Act As Life |
+| `/scripts/` | List scripts and their key metadata |
+| `/scripts/<filename>/` | Script, downloads, licence and interpretations |
+| `/contribute/` | Explain script and recording contributions |
+| `/licences/` | Explain the separate rights for scripts, recordings and code |
+
+The initial interface is English. A script can use any language: `scriptLanguage` is its language tag, and `languageName` is its English display name. Script text and title carry the appropriate HTML `lang` attribute. Translation of the interface is deliberately outside this version.
+
+```text
+src/
+  _data/site.json           Site name, canonical URL and repository
+  _includes/               Shared layouts and script card
+  assets/                  CSS and favicon
+  downloads/               PDFs and optional editable files
+  scripts/                 One Markdown file per script
+  index.njk                Home
+  contribute.md            Contribution guide
+  licences.md              Licence information
+tools/
+  validate.mjs             Checks script metadata during every build
+  check.mjs                Checks generated pages and local links
+.github/workflows/pages.yml Build, check and deploy
+```
+
+## Add a script
+
+1. Add a UTF-8 Markdown file in `src/scripts/`, using a stable lowercase, hyphenated filename. For example, `a-new-scene.md` becomes `/scripts/a-new-scene/`. Do not rename a published file casually: recordings may link to its URL.
+2. Put its downloadable PDF in `src/downloads/`. Add an editable file if available. The website does not automatically generate PDFs: contributors supply them. Keep downloads consistent with the displayed text, and include author, source URL and licence in the files themselves.
+3. Use YAML front matter as below, followed by the script text. Replace all bracketed values before submitting. Positive whole numbers are required for `roles` and `durationMinutes`. Use a language tag such as `en`, `sv` or `pt-BR`.
+
+```yaml
+---
+title: "[Script title]"
+author: "[Writer's credited name]"
+description: "[A short description]"
+scriptLanguage: sv
+languageName: Swedish
+genre: Drama
+roles: 2
+durationMinutes: 5
+licence:
+  name: CC BY 4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+downloads:
+  - label: Download PDF
+    url: /downloads/a-new-scene.pdf
+  - label: Download editable Markdown
+    url: /downloads/a-new-scene.md
+interpretations: []
+---
+
+## Characters
+
+Describe the roles here.
+
+## The scene
+
+*Stage directions.*
+
+**A:** Your text here.
+```
+
+4. Run `npm run check` and review the script page locally. Check punctuation, paragraphs, credits, downloads and the PDF itself. Submit a pull request.
+
+Every script needs a licence name and HTTPS licence link, plus at least one PDF download. The build rejects missing required metadata and nonexistent download files. The body uses Markdown: use `##` and `###` headings, as the layout already supplies the page's main heading. Treat repository content as trusted editorial input; Markdown can include HTML, so review contributions before merging.
+
+`the-chair-between-us.md` is an explicitly marked AI-generated demonstration, not a real contribution. Its `example: true` flag shows the notice on the website. Do not copy that flag to a real script.
+
+## Add a recorded interpretation
+
+Edit the relevant script's `interpretations` list. No template or code change is needed. A real entry has this shape:
+
+```yaml
+interpretations:
+  - title: "[Recording title]"
+    description: "[Short description of this interpretation]"
+    credits:
+      - name: "[Participant name]"
+        role: "Performer — A"
+      - name: "[Participant name]"
+        role: Director
+    url: "[Actual HTTPS video URL]"
+    published: "2026-12-18"
+```
+
+Replace the bracketed fields with actual, approved information. Dates use `YYYY-MM-DD`. The date above only illustrates the format. Recordings stay on an external platform; do not upload video files to this repository. Their rights need not match the script's licence.
+
+Ask the contributor to credit the script in the recording's description and link back to its canonical script page. Confirm that backlink, the video destination, participant credits and publication date during review. The site cannot enforce a description on an external platform. Do not invent credits, dates or recording URLs.
+
+The initial sample contains a separate `example: true` interpretation with placeholders and no URL or date. It renders as a layout example, without a watch link. That form is only permitted on an example script. Real interpretations require a working HTTPS URL and publication date. Run `npm run check` after editing and check the external video manually.
+
+## Publish on GitHub Pages
+
+The target repository is `Act-As-Life/Act-As-Life.github.io`. Its root URL is `https://act-as-life.github.io/`; this configuration intentionally targets an organisation site, without a repository subpath.
+
+1. Push this project to the `main` branch of that repository.
+2. In GitHub, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. A repository administrator can also configure this via the GitHub API.
+3. A push to `main` runs `.github/workflows/pages.yml`: install locked dependencies with `npm ci`, build and check, upload `_site`, then deploy to Pages. Pull requests build and check without deploying. The workflow can also be started manually.
+4. Check the Actions run, then visit the site. Open a script, download both files and follow the contribution links.
+
+The deployment environment is `github-pages`; any environment protection rules still apply. The workflow grants deployment permissions only to the deploy job. Never commit `node_modules/` or `_site/`.
+
+For a different domain, update `src/_data/site.json` and the Pages domain settings. Subpath hosting requires updating root-relative links and is not included in this initial organisation-site setup.
+
+## Design and scope decisions
+
+- An editorial design uses system serif and sans-serif fonts, warm paper tones, fine rules and restrained red accents. No external image or font downloads are needed.
+- Semantic landmarks, a skip link, visible keyboard focus, responsive layouts, language markup and reduced-motion support are included. Check the experience with real users and assistive technology as content grows; this is not a formal accessibility certification.
+- Titles, descriptions, canonical URLs, Open Graph metadata, `robots.txt` and a sitemap support indexing. Example content is labelled visibly rather than presented as a real collection.
+- Interpretations live with their script. A separate data store would add complexity without a present need. Filtering, accounts, search, ratings, translations of the interface and video embeds are deferred.
+- Contributions use GitHub issues or pull requests and editorial review. No submission form or automated publishing is implied.
+- Original brief: the local project folder was empty and the remote repository did not yet exist. The repository was then created and cloned at the owner's request.
+
+## Licences
+
+Script licences are set **per script**, in its metadata and downloadable files. The recommended licence is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); contributors must understand and agree to their chosen terms. Recordings have their own rights on their hosting platforms.
+
+The sample is an AI-generated demonstration offered under CC BY 4.0 to the extent copyright applies. It contains no claim of a real writer, cast or recording.
+
+**Code licence pending the owner's decision.** No software licence is silently applied to manuscripts or recordings. Before describing the software as open source, select a code licence and add its terms, updating this README and `/licences/` together.
+
+## References
+
+- [Eleventy documentation](https://www.11ty.dev/docs/)
+- [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+- [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/)

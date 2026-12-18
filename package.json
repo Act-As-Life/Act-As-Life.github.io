@@ -1,0 +1,13 @@
+{
+  "name": "act-as-life-open-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "check": "npm run build && node tools/check.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "@11ty/eleventy": "3.1.8" }
+}

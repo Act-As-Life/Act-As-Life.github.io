@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Act As Life</title>
+  <meta name="description" content="{{ description or site.description }}">
+  <link rel="canonical" href="{{ page.url | absolute }}">
+  <meta property="og:title" content="{{ title }} · Act As Life">
+  <meta property="og:description" content="{{ description or site.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ page.url | absolute }}">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="/" aria-label="Act As Life home">Act As Life<span>Open Scripts</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
+      <a href="/scripts/"{% if page.url == "/scripts/" or scriptLanguage %} aria-current="page"{% endif %}>Scripts</a>
+      <a href="/contribute/"{% if page.url == "/contribute/" %} aria-current="page"{% endif %}>Contribute</a>
+      <a href="/licences/"{% if page.url == "/licences/" %} aria-current="page"{% endif %}>Licences</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">{{ content | safe }}</main>
+  <footer class="site-footer wrap">
+    <div><a class="footer-brand" href="/">Act As Life</a><p>An open space for stories and the people who bring them to life.</p></div>
+    <div><a href="{{ site.repository }}">Project on GitHub ↗</a><p>Script licences are listed individually.<br>Recordings have their own rights.</p></div>
+  </footer>
+</body>
+</html>

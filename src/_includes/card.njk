@@ -1,0 +1,8 @@
+<article class="script-card">
+  <div class="card-label"><span>{% if script.data.example %}Example script{% else %}Open script{% endif %}</span><span>{{ script.data.languageName }}</span></div>
+  <h3><a href="{{ script.url }}">{{ script.data.title }}</a></h3>
+  <p class="byline">{{ script.data.author }}</p>
+  <p>{{ script.data.description }}</p>
+  <ul class="inline-meta" aria-label="Script details"><li>{{ script.data.genre }}</li><li>{{ script.data.roles }} roles</li><li>About {{ script.data.durationMinutes }} min</li></ul>
+  <div class="card-end"><span>{{ script.data.licence.name }}</span><a href="{{ script.url }}" aria-label="Read {{ script.data.title }}">Read script <span aria-hidden="true">↗</span></a></div>
+</article>
