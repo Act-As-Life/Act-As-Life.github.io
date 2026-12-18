@@ -10,13 +10,13 @@
   <meta property="og:description" content="{{ description or site.description }}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ page.url | absolute }}">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/filmbadge.png" type="image/png">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header wrap">
-    <a class="wordmark" href="/" aria-label="Act As Life home">Act As Life<span>Open Scripts</span></a>
+    <a class="wordmark" href="/" aria-label="Act As Life home"><img class="site-logo" src="/assets/filmbadge.png" alt="Act As Life" width="96" height="96"><span>Open Scripts</span></a>
     <nav aria-label="Main navigation">
       <a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
       <a href="/scripts/"{% if page.url == "/scripts/" or scriptLanguage %} aria-current="page"{% endif %}>Scripts</a>

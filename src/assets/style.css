@@ -70,6 +70,9 @@ em {
   gap:30px
 }
 .wordmark {
+  display:inline-flex;
+  align-items:center;
+  gap:16px;
   text-decoration:none;
   font-family:var(--serif);
   font-weight:bold;
@@ -77,12 +80,19 @@ em {
   line-height:1.1;
   letter-spacing:-.05em
 }
+.site-logo {
+  display:block;
+  width:96px;
+  height:96px;
+  flex-shrink:0;
+  border-radius:50%
+}
 .wordmark span {
   display:block;
   font: .65rem/1.8 var(--sans);
   text-transform:uppercase;
   letter-spacing:.23em;
-  margin-top:6px
+  margin-top:0
 }
 nav {
   display:flex;
@@ -527,8 +537,9 @@ nav a[aria-current] {
     gap:12px;
     font-size:.8rem
   }
-  .wordmark {
-    font-size:1.65rem
+  .site-logo {
+    width:80px;
+    height:80px
   }
   .hero {
     padding:48px 0
