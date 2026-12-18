@@ -20,10 +20,19 @@ for (const { code } of languages) checkTranslation(dictionaries.en, dictionaries
 
 export default function (config) {
   config.setNunjucksEnvironmentOptions({ autoescape: true });
+  config.addFilter("jsonForScript", value => JSON.stringify(value).replace(/</g, "\\u003c"));
   config.addPassthroughCopy("src/assets");
   config.addPassthroughCopy("src/downloads");
   config.ignores.add("src/downloads/**");
-  const scripts = api => api.getFilteredByGlob("src/scripts/*.md").sort((a, b) => a.data.title.localeCompare(b.data.title, "en"));
+  const scripts = api => {
+    const items = api.getFilteredByGlob("src/scripts/*.md").sort((a, b) => a.data.title.localeCompare(b.data.title, "en"));
+    const ids = new Set();
+    for (const item of items) {
+      if (ids.has(item.data.id)) throw Error("Duplicate permanent script id: " + item.data.id);
+      ids.add(item.data.id);
+    }
+    return items;
+  };
   config.addCollection("scripts", scripts);
   config.addCollection("scriptVersions", api => scripts(api).flatMap(script => languages.map(({ code }) => ({ locale: code, script }))));
   config.addFilter("localizedUrl", (path, locale) => "/" + locale + "/" + path.replace(/^\/+/, ""));

@@ -24,7 +24,7 @@
     <div class="header-links">
       <nav aria-label="{{ t.nav.label }}">
         <a href="{{ '' | localizedUrl(locale) }}"{% if pageKey == 'home' %} aria-current="page"{% endif %}>{{ t.nav.home }}</a>
-        <a href="{{ 'scripts/' | localizedUrl(locale) }}"{% if pageKey == 'library' or pageKey == 'script' %} aria-current="page"{% endif %}>{{ t.nav.scripts }}</a>
+        <a href="{{ 'scripts/' | localizedUrl(locale) }}"{% if pageKey == 'library' or pageKey == 'script' or pageKey == 'interpretation' %} aria-current="page"{% endif %}>{{ t.nav.scripts }}</a>
         <a href="{{ 'contribute/' | localizedUrl(locale) }}"{% if pageKey == 'contribute' %} aria-current="page"{% endif %}>{{ t.nav.contribute }}</a>
         <a href="{{ 'licences/' | localizedUrl(locale) }}"{% if pageKey == 'licences' %} aria-current="page"{% endif %}>{{ t.nav.licences }}</a>
       </nav>

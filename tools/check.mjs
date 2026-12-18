@@ -51,3 +51,11 @@ assert.ok(pdf.subarray(0, 5).toString() === "%PDF-", "Download must be a PDF");
 const sitemap = await readFile(resolve(root, "sitemap.xml"), "utf8");
 for (const { code } of languages) assert.ok(sitemap.includes(site.url + "/" + code + "/scripts/the-chair-between-us/"), "Missing localized script in sitemap");
 console.log("Checked " + html.length + " HTML pages: language metadata, links, legacy URLs, unchanged script bodies and downloads.");
+
+for (const { code } of languages) {
+  const form = await readFile(resolve(root, code, "scripts/the-chair-between-us/share/index.html"), "utf8");
+  assert.ok(form.includes('data-script-id="aal-script-0001"'), "Form must retain the permanent script ID");
+  assert.ok(form.includes('data-script-language="en"'), "Form must retain the original script language");
+  assert.ok(form.includes('type="module" src="/assets/interpretations/form.js"'), "Form controller missing");
+  assert.ok(form.includes('data-form-fields disabled'), "Form must be disabled until submission prevention is installed");
+}

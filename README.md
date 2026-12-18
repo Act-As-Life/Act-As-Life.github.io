@@ -20,7 +20,7 @@ npm run build  # generates _site/
 npm run check  # builds, then checks local links, anchors and essential output
 ```
 
-Only Eleventy is a direct dependency. A small client-side script chooses the interface language at the root and saves explicit language choices. There is no database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
+Only Eleventy is a direct dependency. A small client-side script chooses the interface language at the root and saves explicit language choices. The interpretation form also uses JavaScript for client validation and a console-only JSON preview; it sends no data. There is no database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
 
 ## Information architecture
 
@@ -62,6 +62,7 @@ tools/
 
 ```yaml
 ---
+id: "[unique-permanent-id]"
 title: "[Script title]"
 author: "[Writer's credited name]"
 description: "[A short description]"
@@ -94,11 +95,15 @@ Describe the roles here.
 
 4. Run `npm run check` and review the script page locally. Check punctuation, paragraphs, credits, downloads and the PDF itself. Submit a pull request.
 
-Every script needs a licence name and HTTPS licence link, plus at least one PDF download. The build rejects missing required metadata and nonexistent download files. The body uses Markdown: use `##` and `###` headings, as the layout already supplies the page's main heading. Treat repository content as trusted editorial input; Markdown can include HTML, so review contributions before merging.
+Every script needs a unique permanent ID (lowercase letters, digits and hyphens; keep it unchanged after publication), a licence name and HTTPS licence link, plus at least one PDF download. The build rejects missing required metadata and nonexistent download files. The body uses Markdown: use `##` and `###` headings, as the layout already supplies the page's main heading. Treat repository content as trusted editorial input; Markdown can include HTML, so review contributions before merging.
 
 `the-chair-between-us.md` is an explicitly marked AI-generated demonstration, not a real contribution. Its `example: true` flag shows the notice on the website. Do not copy that flag to a real script.
 
-## Add a recorded interpretation
+## Interpretation form
+
+Each script page links to a Swedish or English form with the script preselected. This frontend prototype validates the fields and writes structured JSON to the browser console; it does not submit or store anything. See [InterpretationForm.md](InterpretationForm.md) for the data format, design decisions, file responsibilities and local test steps.
+
+## Add a recorded interpretation administratively
 
 Edit the relevant script's `interpretations` list. No template or code change is needed. A real entry has this shape:
 
@@ -140,7 +145,7 @@ For a different domain, update `src/_data/site.json` and the Pages domain settin
 - Semantic landmarks, a skip link, visible keyboard focus, responsive layouts, language markup and reduced-motion support are included. Check the experience with real users and assistive technology as content grows; this is not a formal accessibility certification.
 - Titles, descriptions, canonical URLs, Open Graph metadata, `robots.txt` and a sitemap support indexing. Example content is labelled visibly rather than presented as a real collection.
 - Interpretations live with their script. A separate data store would add complexity without a present need. Filtering, accounts, search, ratings and video embeds are deferred.
-- Contributions use GitHub issues or pull requests and editorial review. No submission form or automated publishing is implied.
+- Script contributions use GitHub issues or pull requests and editorial review. Recorded interpretations have a frontend form prototype with no submission transport or automatic publishing.
 - Original brief: the local project folder was empty and the remote repository did not yet exist. The repository was then created and cloned at the owner's request.
 
 ## Licences

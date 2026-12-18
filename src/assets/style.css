@@ -689,3 +689,40 @@ nav a[aria-current] {
     gap:8px
   }
 }
+
+/* Interpretation form: native controls and the existing paper-and-ink palette. */
+.interpretation-form-wrap { max-width:760px; margin-bottom:60px }
+.interpretation-form-wrap [hidden] { display:none!important }
+.interpretation-form { margin-top:28px }
+.form-context { padding-block:14px; border-bottom:1px solid var(--rule); margin-bottom:24px }
+.form-fields { border:0; padding:0; margin:0; min-width:0 }
+.form-field { display:flex; flex-direction:column; gap:7px; margin-bottom:26px }
+.form-field label,.credits-group>legend { font-size:.9rem; font-weight:600 }
+.form-hint { color:var(--muted); font-size:.82rem; margin:0 0 8px; overflow-wrap:anywhere }
+.interpretation-form input:not([type=checkbox]),.interpretation-form textarea,.interpretation-form select {
+  width:100%; min-width:0; padding:11px 12px; border:1px solid var(--muted); border-radius:0;
+  background:#fbf8f1; color:var(--ink); font:inherit; line-height:1.5
+}
+.interpretation-form textarea { resize:vertical }
+.interpretation-form input[type=checkbox] { width:20px; height:20px; flex-shrink:0; margin:3px 0 0; accent-color:var(--accent) }
+.interpretation-form .checkbox-label { display:flex; align-items:flex-start; gap:12px; font-weight:400 }
+.interpretation-form :disabled { opacity:.65 }
+.interpretation-form [aria-invalid=true] { border-color:var(--accent) }
+.optional { font-weight:400; color:var(--muted) }
+.credits-group { min-width:0; border:0; padding:0; margin:34px 0 }
+.credits-group>legend { padding:0; margin-bottom:8px; font-size:1.1rem }
+.credit-row { min-width:0; border:1px solid var(--rule); padding:22px; margin:20px 0 }
+.credit-row>legend { font-family:var(--serif); font-size:1.35rem; padding:0 8px }
+.interpretation-form button { font-family:var(--sans); cursor:pointer; border:1px solid transparent }
+.interpretation-form .button-secondary { background:transparent; color:var(--ink); border-color:var(--muted); margin-bottom:14px }
+.interpretation-form .button-secondary:hover { color:var(--accent); border-color:var(--accent) }
+.interpretation-form .text-button { padding:8px 0; color:var(--accent); background:none; text-decoration:underline; text-underline-offset:.25em; font-size:.85rem }
+.interpretation-form :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+.field-error { font-size:.85rem; color:var(--accent); margin:0 }
+.error-summary { border:2px solid var(--accent); padding:20px 24px; margin-bottom:28px }
+.error-summary h2 { font-size:1.6rem }
+.error-summary ul { margin-bottom:0; padding-left:20px }
+.error-summary li { margin-block:7px }
+.form-feedback { margin-top:24px }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+@media(max-width:580px) { .credit-row { padding:16px } }

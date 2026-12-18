@@ -1,4 +1,5 @@
 ---
+id: aal-script-0001
 title: The Chair Between Us
 author: Act As Life — AI-generated demonstration
 description: Two people wait in a room with an empty chair between them. A short scene for two actors.
