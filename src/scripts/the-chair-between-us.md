@@ -1,7 +1,7 @@
 ---
 title: The Chair Between Us
 author: Act As Life — AI-generated demonstration
-description: Two people wait in an empty room. One chair is occupied by something neither of them has quite said.
+description: Two people wait in a room with an empty chair between them. A short scene for two actors.
 scriptLanguage: en
 languageName: English
 genre: Drama
@@ -17,9 +17,9 @@ downloads:
   - label: Download editable Markdown
     url: /downloads/the-chair-between-us.md
 interpretations:
-  - title: A different kind of waiting
+  - title: Example recording entry
     example: true
-    description: "Presentation example: a recording might explore a long silence as either an invitation or a refusal. This describes a possible approach, not an existing performance."
+    description: "For a real recording, this paragraph can describe how the scene was approached or filmed."
     credits:
       - name: "[Actor name]"
         role: Performer — A

@@ -25,9 +25,9 @@ for (const path of html) {
   }
 }
 const sample = await readFile(resolve(root, "scripts/the-chair-between-us/index.html"), "utf8");
-assert.match(sample, /Demonstration content/);
-assert.match(sample, /Layout example/);
-assert.ok(!sample.includes("Watch on the video platform"), "Placeholder must not produce a video link");
+assert.match(sample, /Example script/);
+assert.match(sample, /Example entry/);
+assert.ok(!/<a\b[^>]*>Watch recording\b/.test(sample), "Placeholder must not produce a video link");
 const pdf = await readFile(resolve(root, "downloads/the-chair-between-us.pdf"));
 assert.ok(pdf.subarray(0, 5).toString() === "%PDF-", "Download must be a PDF");
 console.log(`Checked ${html.length} HTML pages: metadata, local links, anchors, example labels and PDF download.`);

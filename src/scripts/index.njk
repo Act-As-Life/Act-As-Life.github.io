@@ -2,9 +2,9 @@
 layout: base.njk
 title: Scripts
 permalink: /scripts/
-description: Open scripts to rehearse, perform, adapt and film. Browse the Act As Life script library.
+description: Read scripts online or download them for rehearsal, teaching or filming. Check each script’s language, roles, running time and licence.
 ---
-<header class="page-heading"><p class="eyebrow">The library</p><h1>Words waiting<br><em>for a voice.</em></h1><p>Scripts for rehearsal rooms, classrooms and cameras. Each text has its own licence and space for recorded interpretations.</p></header>
-<div class="library-bar"><span>{{ collections.scripts | length }} script · including demonstration content</span><span>Open to interpretation</span></div>
+<header class="page-heading"><p class="eyebrow">Open Scripts</p><h1>Script<br><em>library</em></h1><p>Read a script online or download it as a PDF. An editable version is included when available. You’ll find the language, number of roles and approximate running time below.</p></header>
+<div class="library-bar"><span>Scripts listed: {{ collections.scripts | length }}</span><span>Includes an example script</span></div>
 <div class="cards">{% for script in collections.scripts %}{% include "card.njk" %}{% endfor %}</div>
-<p class="closing-note">A small beginning, with room for more. <a href="/contribute/">Contribute a script ↗</a></p>
+<p class="closing-note">Have a script you’d like to share? <a href="/contribute/">Here’s how to send it in ↗</a></p>
