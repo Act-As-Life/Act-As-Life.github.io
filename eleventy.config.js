@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const site = JSON.parse(readFileSync(new URL("./src/_data/site.json", import.meta.url), "utf8"));
 
 export default function (config) {
+  config.setNunjucksEnvironmentOptions({ autoescape: true });
   config.addPassthroughCopy("src/assets");
   config.addPassthroughCopy("src/downloads");
   config.ignores.add("src/downloads/**");
