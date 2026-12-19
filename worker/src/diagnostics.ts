@@ -3,9 +3,11 @@ export type GitHubDiagnostic = RequestDetails & (
   { event: "github_request" } |
   { event: "github_response"; status: number } |
   { event: "github_error"; status: number; message: string } |
-  { event: "github_exception"; phase: "fetch" | "response"; errorType: string; message: string; causeCode?: string }
+  { event: "github_exception"; phase: "fetch" | "response"; errorType: string; message: string; causeCode?: string; stack?: string }
 );
 export type DiagnosticLogger = (event: GitHubDiagnostic) => void;
+export type ExceptionDetails = { errorType: string; message: string; causeCode?: string; stack?: string };
+export type ExceptionFormatter = (error: unknown) => ExceptionDetails;
 
 export const consoleDiagnostics: DiagnosticLogger = event => {
   if (event.event === "github_exception") console.error(event);

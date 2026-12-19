@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorker } from "../src/index.ts";
 import { issueBody } from "../src/github.ts";
+import { createLocalExceptionFormatter, localDiagnosticsEnabled } from "../src/local-diagnostics.ts";
 import type { Fetcher } from "../src/github.ts";
 import type { GitHubDiagnostic } from "../src/diagnostics.ts";
 import { consoleDiagnostics, readGitHubErrorMessage, safeException, safeGitHubMessage } from "../src/diagnostics.ts";
@@ -50,7 +51,7 @@ test("valid schemaVersion 1 creates one private GitHub issue with UUID, UTC date
   assert.equal(calls.length, 2);
   assert.equal(calls[0]!.url, "https://api.github.com/repos/Act-As-Life/submissions");
   assert.equal(calls[1]!.url, "https://api.github.com/repos/Act-As-Life/submissions/issues");
-  assert.equal(calls[1]!.init?.redirect, "error");
+  assert.equal(calls[1]!.init?.redirect, "manual");
   assert.equal(new Headers(calls[1]!.init?.headers).get("Authorization"), "Bearer test-only-token");
   const issue = JSON.parse(String(calls[1]!.init?.body)) as { title: string; body: string };
   assert.ok(issue.title.includes(fixture.interpretation.title));
@@ -336,4 +337,102 @@ test("default console diagnostics receive only explicitly selected safe fields",
   assertPrivateValuesAbsent(logs);
   consoleDiagnostics({ event: "github_exception", phase: "fetch", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", ...safeException(new TypeError("fetch failed")) });
   assert.equal(logs.length, 4);
+});
+
+
+test("extended exception details require both an explicit local flag and a loopback URL", () => {
+  for (const url of ["http://localhost:8787/api/submit-interpretation", "http://127.0.0.1:8787/api/submit-interpretation", "http://[::1]:8787/api/submit-interpretation"]) {
+    assert.equal(localDiagnosticsEnabled(url, { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" }), true);
+    assert.equal(localDiagnosticsEnabled(url, env), false);
+    assert.equal(localDiagnosticsEnabled(url, { ...env, LOCAL_GITHUB_DIAGNOSTICS: "false" }), false);
+  }
+  for (const url of ["https://actaslife.org/api/submit-interpretation", "https://localhost.attacker.test/api/submit-interpretation"]) assert.equal(localDiagnosticsEnabled(url, { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" }), false);
+});
+
+test("local debug keeps an unknown technical message and stack while masking secrets and form values", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const message = "Invalid redirect value. Use follow or manual. token=" + env.GITHUB_TOKEN + " contact=" + fixture.privateContact.email + " title=" + fixture.interpretation.title;
+  const fetcher: Fetcher = async () => {
+    const error = new TypeError(message);
+    error.stack = "TypeError: " + message + "\n    at githubRequest (worker/src/github.ts:55:21)";
+    throw error;
+  };
+  const response = await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
+  const event = logs.at(-1);
+  assert.ok(event?.event === "github_exception");
+  assert.ok(event.message.startsWith("Invalid redirect value. Use follow or manual."));
+  assert.ok(event.stack?.includes("at githubRequest (worker/src/github.ts:55:21)"));
+  assertPrivateValuesAbsent(logs);
+});
+
+test("public URLs retain strict filtering even if the local debug flag is supplied", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher: Fetcher = async () => { throw new TypeError("Unrecognized internal technical detail"); };
+  const response = await createWorker(fetcher, event => { logs.push(event); }).fetch(new Request("https://actaslife.org/api/submit-interpretation", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:8080" }, body: JSON.stringify(fixture) }), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" });
+  assert.equal(response.status, 502);
+  const event = logs.at(-1);
+  assert.ok(event?.event === "github_exception");
+  assert.equal(event.message, "[redacted: unrecognized exception message]");
+  assert.equal(event.stack, undefined);
+});
+
+test("local redaction covers other secret bindings, encoded tokens, headers, emails and embedded URL credentials", () => {
+  const parsed = validateSubmission(fixture);
+  assert.ok(parsed.ok);
+  if (!parsed.ok) return;
+  const extraSecret = "another-test-secret+with/symbols";
+  const received = { ...parsed.value, submissionId: crypto.randomUUID(), submittedAt: new Date().toISOString() };
+  const format = createLocalExceptionFormatter({ ...env, AUXILIARY_API_KEY: extraSecret } as Env, received);
+  const parts = ["Technical fetch failure", "Authorization: Bearer " + env.GITHUB_TOKEN, "api_key=unrelated-secret-value", "access_token=unrelated-access-secret", "client_secret=unrelated-client-secret", "Bearer unrelated-bearer-value", "https://proxy-user:proxy-password@proxy.example.test", "other@example.test", encodeURIComponent(extraSecret), JSON.stringify(extraSecret).slice(1, -1), fixture.interpretation.videoUrl, fixture.interpretation.credits[0]!.name];
+  const error = new TypeError(parts.join("\n"));
+  error.stack = error.message + "\n    at githubRequest (worker/src/github.ts:55:21)";
+  const result = format(error);
+  const output = JSON.stringify(result);
+  assert.ok(result.message.startsWith("Technical fetch failure"));
+  assert.ok(result.stack?.includes("at githubRequest"));
+  for (const secret of [env.GITHUB_TOKEN!, extraSecret, encodeURIComponent(extraSecret), "unrelated-secret-value", "unrelated-access-secret", "unrelated-client-secret", "unrelated-bearer-value", "proxy-user", "proxy-password", "other@example.test", fixture.interpretation.videoUrl, fixture.interpretation.credits[0]!.name]) assert.ok(!output.includes(secret), "A sensitive value must be masked");
+  assert.ok(output.includes("REDACTED"));
+});
+
+test("GET and POST construction uses compatible manual redirects and expected headers without a GET body", async () => {
+  const { worker, calls } = github();
+  assert.equal((await worker.fetch(request(), env)).status, 201);
+  const get = calls[0]!.init!;
+  const post = calls[1]!.init!;
+  assert.equal(get.method, "GET");
+  assert.equal(get.body, undefined);
+  assert.equal(post.method, "POST");
+  for (const init of [get, post]) {
+    const headers = new Headers(init.headers);
+    assert.equal(init.redirect, "manual");
+    assert.equal(headers.get("Accept"), "application/vnd.github+json");
+    assert.equal(headers.get("Authorization"), "Bearer " + env.GITHUB_TOKEN);
+    assert.equal(headers.get("Content-Type"), "application/json");
+    assert.equal(headers.get("X-GitHub-Api-Version"), "2026-03-10");
+    assert.equal(headers.get("User-Agent"), "Act-As-Life-Submissions");
+    assert.ok(init.signal instanceof AbortSignal);
+  }
+});
+
+test("redirect responses are rejected without following them or forwarding credentials", async () => {
+  for (const status of [301, 302, 307, 308]) {
+    const { worker, calls } = github({ metadataStatus: status, metadata: { message: "Moved" } });
+    assert.equal((await worker.fetch(request(), env)).status, 502);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.init?.redirect, "manual");
+  }
+  const { worker, calls } = github({ issueStatus: 302 });
+  assert.equal((await worker.fetch(request(), env)).status, 502);
+  assert.equal(calls.length, 2);
+});
+
+test("an injected fetch implementation is used as provided without a hidden native fallback", async context => {
+  let nativeCalls = 0;
+  context.mock.method(globalThis, "fetch", async () => { nativeCalls++; throw Error("Native fetch must not be used by this test"); });
+  const { worker, calls } = github();
+  assert.equal((await worker.fetch(request(), env)).status, 201);
+  assert.equal(calls.length, 2);
+  assert.equal(nativeCalls, 0);
 });

@@ -1,5 +1,6 @@
 export interface Env {
   GITHUB_TOKEN?: string;
+  LOCAL_GITHUB_DIAGNOSTICS?: string;
   GITHUB_OWNER?: string;
   GITHUB_REPO?: string;
   ALLOWED_ORIGINS?: string;

@@ -2,7 +2,7 @@ import type { Env, ReceivedSubmission } from "./types.ts";
 import { MAX_ISSUE_BYTES } from "./types.ts";
 import { ApiError } from "./errors.ts";
 import { consoleDiagnostics, emitDiagnostic, readGitHubErrorMessage, safeException } from "./diagnostics.ts";
-import type { DiagnosticLogger } from "./diagnostics.ts";
+import type { DiagnosticLogger, ExceptionFormatter } from "./diagnostics.ts";
 import catalogData from "./script-catalog.json" with { type: "json" };
 
 export type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -35,7 +35,7 @@ export function issueBody(submission: ReceivedSubmission): string {
   ].join("\n\n");
 }
 
-export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics): Promise<void> {
+export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics, formatException: ExceptionFormatter = safeException): Promise<void> {
   const owner = env.GITHUB_OWNER || "";
   const repo = env.GITHUB_REPO || "";
   const token = env.GITHUB_TOKEN?.trim();
@@ -43,6 +43,8 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
   const body = issueBody(submission);
   if (new TextEncoder().encode(body).byteLength > MAX_ISSUE_BYTES) throw new ApiError(413, "payload_too_large");
   const endpoint = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo);
+  // Workers on this compatibility date support manual/follow, but not redirect: error.
+  // manual never forwards credentials; any redirect status is rejected by githubRequest.
   const headers = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "Act-As-Life-Submissions", "Content-Type": "application/json" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
@@ -51,7 +53,7 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
     let response: Response;
     try { response = await fetcher(destination, { ...init, method }); }
     catch (error) {
-      emitDiagnostic(logger, { event: "github_exception", phase: "fetch", method, destination, ...safeException(error) });
+      emitDiagnostic(logger, { event: "github_exception", phase: "fetch", method, destination, ...formatException(error) });
       throw error;
     }
     emitDiagnostic(logger, { event: "github_response", method, destination, status: response.status });
@@ -64,16 +66,16 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
   }
   try {
     // Fail closed: never write contact information into a public or internal repository.
-    const metadata = await githubRequest("GET", endpoint, { headers, signal: controller.signal, redirect: "error" }, 200);
+    const metadata = await githubRequest("GET", endpoint, { headers, signal: controller.signal, redirect: "manual" }, 200);
     let info: unknown;
     try { info = await metadata.json(); }
     catch (error) {
-      emitDiagnostic(logger, { event: "github_exception", phase: "response", method: "GET", destination: endpoint, ...safeException(error) });
+      emitDiagnostic(logger, { event: "github_exception", phase: "response", method: "GET", destination: endpoint, ...formatException(error) });
       throw error;
     }
     if (typeof info !== "object" || !info || !("private" in info) || info.private !== true || !("visibility" in info) || info.visibility !== "private" || !("has_issues" in info) || info.has_issues !== true) throw new ApiError(503, "repository_unavailable");
     const response = await githubRequest("POST", endpoint + "/issues", {
-      method: "POST", headers, signal: controller.signal, redirect: "error",
+      method: "POST", headers, signal: controller.signal, redirect: "manual",
       body: JSON.stringify({ title: "[Interpretation] " + submission.interpretation.title, body })
     }, 201);
     // Successful response bodies, private issue URLs, headers and submission data are never logged.

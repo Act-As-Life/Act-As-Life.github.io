@@ -173,6 +173,30 @@ En tillåtelselista används för meddelanden. Okända GitHub- och undantagstext
 
 Om GET ger 401 eller 403 gäller felet tillgången till repositorymetadata. Om GET ger 200 men POST ger ett felsvar är det issue-skapandet som misslyckas. Loggarna ändrar inte request-resultatet och gör inga extra GitHub-anrop. Prova gärna med mockade tester först; en lokal körning med riktig token kan fortfarande skapa ett riktigt issue.
 
+## Tillfällig utökad loggning vid lokal utveckling
+
+Stoppa en eventuell befintlig lokal körning och starta sedan:
+
+```powershell
+npm run dev:debug
+```
+
+Detta sätter `LOCAL_GITHUB_DIAGNOSTICS:true` enbart via Wranglers lokala kommando. Inga secrets behöver ändras. Utökad loggning kräver både flaggan och att inkommande request har en loopback-adress (`localhost`, `127.0.0.1` eller `::1`). Den aktiveras inte för en publik URL, även om flaggan råkar vara satt där.
+
+`github_exception` behåller då det tekniska innehållet i `exception.message` och `exception.stack` i stället för att maskera hela okända feltexter. Kända secret-bindningar, tokenmönster, autentiseringsuppgifter, e-postadresser och inskickade formulärvärden maskeras i både meddelande och stack. URL-/JSON-kodade varianter av kända hemligheter maskeras också. Ingen header- eller request-dump görs. Text begränsas till 16 000 tecken efter maskering. Godtyckliga cause-objekt serialiseras fortfarande inte.
+
+Återgå till `npm run dev` för att stänga av det tillfälliga läget. Vanlig körning behåller tillåtelselistan och loggar ingen stack. Klientens generiska felsvar är oförändrat.
+
+### Verifierad orsak till TypeError
+
+Med `compatibility_date: 2026-12-18` kastar den lokala runtime-miljön `TypeError` för `redirect: "error"` före nätverksanropet. Feltexten anger att `follow` eller `manual` krävs utan kompatibilitetsflaggan `fetch_redirect_error`.
+
+GitHub-anropen använder nu `redirect: "manual"`. Omdirigeringar följs inte, och alla oväntade statuskoder avvisas innan ytterligare anrop görs. Det skyddar fortfarande autentiseringsuppgifterna från att skickas till ett redirect-mål. Kompatibilitetsdatum och säkerhetsflaggor har inte ändrats.
+
+Detta verifierades lokalt med oautentiserade, skrivskyddade GET-anrop: både en frikopplad fetch-referens och `globalThis.fetch` gav TypeError med `error`, och båda gav förväntad 404 med `manual`. Fetch-injektionen var inte orsaken. Tester kontrollerar även metod, headers, signal, avsaknad av GET-body och att en injicerad fetch används utan en dold fallback. Inga riktiga issues skapades vid verifieringen.
+
+Referens: [Cloudflare: redirect-hantering](https://developers.cloudflare.com/workers/runtime-apis/request/#redirect-handling).
+
 ## Filer
 
 | Fil | Ansvar |
@@ -184,6 +208,7 @@ Om GET ger 401 eller 403 gäller felet tillgången till repositorymetadata. Om G
 | `src/script-catalog.json` | Tillåtna manus-ID:n och originalspråk |
 | `src/github.ts` | Privatkontroll, issuesammanställning och GitHub REST API |
 | `src/diagnostics.ts` | Strukturerad loggning och strikt filtrering av feltexter |
+| `src/local-diagnostics.ts` | Avgränsat lokalt loggläge med maskering av message och stack |
 | `src/errors.ts` | Kontrollerade, publika felkoder |
 | `test/index.test.ts` | Mockade API-tester, utan nätverksanrop till GitHub |
 | `examples/submission.json` | Manuella testuppgifter |

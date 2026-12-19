@@ -2,6 +2,7 @@ import { ApiError } from "./errors.ts";
 import { validateSubmission } from "./validation.ts";
 import { createIssue } from "./github.ts";
 import { consoleDiagnostics } from "./diagnostics.ts";
+import { createLocalExceptionFormatter, localDiagnosticsEnabled } from "./local-diagnostics.ts";
 import type { DiagnosticLogger } from "./diagnostics.ts";
 import type { Fetcher } from "./github.ts";
 import type { Env, ReceivedSubmission } from "./types.ts";
@@ -64,7 +65,8 @@ export function createWorker(fetcher: Fetcher = fetch, logger: DiagnosticLogger 
         const result = validateSubmission(await readJson(request));
         if (!result.ok) return reply(422, { error: { code: "validation_failed", fields: result.fields } });
         const submission: ReceivedSubmission = { ...result.value, submissionId: crypto.randomUUID(), submittedAt: new Date().toISOString() };
-        await createIssue(submission, env, fetcher, logger);
+        const formatException = localDiagnosticsEnabled(request.url, env) ? createLocalExceptionFormatter(env, submission) : undefined;
+        await createIssue(submission, env, fetcher, logger, formatException);
         return reply(201, { submissionId: submission.submissionId });
       } catch (error) {
         return error instanceof ApiError ? reply(error.status, { error: { code: error.code } }) : reply(500, { error: { code: "internal_error" } });
