@@ -2,3 +2,19 @@ node_modules/
 _site/
 .DS_Store
 tmp/
+
+# Worker-only local secrets, generated output and runtime state.
+/worker/.dev.vars*
+!/worker/.dev.vars.example
+/worker/.env*
+/worker/.wrangler/
+/worker/dist/
+/worker/coverage/
+/worker/wrangler.local.*
+
+# Local editor settings and root-level secret files.
+/.idea/
+/.env*
+!/.env.example
+/.dev.vars*
+!/.dev.vars.example

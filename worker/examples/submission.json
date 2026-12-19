@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "script": {
+    "id": "aal-script-0001",
+    "originalLanguage": "en"
+  },
+  "interfaceLanguage": "sv",
+  "interpretation": {
+    "title": "TEST – lokal provinskickning",
+    "videoUrl": "https://video.example.test/rehearsal",
+    "languages": [
+      "sv",
+      "en"
+    ],
+    "credits": [
+      {
+        "name": "Testperson",
+        "role": "actor",
+        "character": "A"
+      },
+      {
+        "name": "Testperson",
+        "role": "director"
+      }
+    ],
+    "description": "Testuppgifter för lokal utveckling. Ingen verklig inspelning."
+  },
+  "privateContact": {
+    "email": "test@example.test"
+  },
+  "consent": {
+    "shareRecording": true,
+    "publishCredits": true
+  }
+}

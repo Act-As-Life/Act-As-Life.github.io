@@ -1,0 +1,2 @@
+# Local Worker secret only. Copy to .dev.vars and replace locally.
+GITHUB_TOKEN="replace-with-your-fine-grained-token"
