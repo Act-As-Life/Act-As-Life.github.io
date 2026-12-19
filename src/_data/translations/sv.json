@@ -203,7 +203,7 @@
     "first": "Dela din",
     "second": "tolkning",
     "intro": "Lägg till en länk till inspelningen och berätta vilka som var med.",
-    "preview": "Det här formuläret är ett test. Webbplatsen skickar eller sparar inga uppgifter. När du kontrollerar uppgifterna skrivs de bara till webbläsarens utvecklarkonsol.",
+    "preview": "Formuläret är ännu inte anslutet till mottagningen och skickar inga bidrag. Kontrollerade uppgifter visas bara i utvecklarkonsolen, med säkerhetstoken maskerad.",
     "noScript": "JavaScript behövs för att kontrollera formuläret och lägga till medverkande. Inga uppgifter kan skickas från den här sidan.",
     "selectedScript": "Manus",
     "originalLanguage": "Manusets originalspråk",
@@ -252,7 +252,7 @@
       "creditAdded": "En ny rad för medverkan har lagts till.",
       "creditRemoved": "Raden för medverkan har tagits bort.",
       "errorTitle": "Kontrollera de här uppgifterna",
-      "success": "Uppgifterna är kontrollerade. Webbplatsen har inte skickat eller sparat något. JSON-data visas nu i webbläsarens utvecklarkonsol.",
+      "success": "Uppgifterna är kontrollerade lokalt. Inget bidrag har skickats. JSON-data visas i utvecklarkonsolen med säkerhetstoken maskerad.",
       "errors": {
         "script": "Uppgifterna om manuset saknas eller är felaktiga. Öppna formuläret igen från manussidan.",
         "title": "Ange en titel.",
@@ -269,8 +269,19 @@
         "descriptionLength": "Beskrivningen får vara högst 5000 tecken.",
         "email": "Ange en giltig e-postadress till kontaktpersonen.",
         "sharingRights": "Bekräfta att du har rätt att dela inspelningen.",
-        "creditPermission": "Bekräfta att namn och uppgifter om medverkande får publiceras."
+        "creditPermission": "Bekräfta att namn och uppgifter om medverkande får publiceras.",
+        "turnstile": "Slutför säkerhetskontrollen. Om den har gått ut behöver du göra om den."
+      },
+      "turnstile": {
+        "loading": "Säkerhetskontrollen laddas.",
+        "verified": "Kontrollen är klar.",
+        "expired": "Kontrollen har gått ut. Gör om den för att försöka igen.",
+        "failed": "Kontrollen misslyckades eller kunde inte laddas. Försök igen.",
+        "unconfigured": "Säkerhetskontrollen är inte konfigurerad. Inga bidrag kan skickas."
       }
-    }
+    },
+    "turnstileLabel": "Säkerhetskontroll",
+    "turnstileHint": "Kontrollen görs med Cloudflare Turnstile. Dina formuläruppgifter skickas inte i det här testläget.",
+    "turnstileRetry": "Gör om kontrollen"
   }
 }

@@ -6,7 +6,7 @@ import type { Submission, Credit, Role } from "./types.ts";
 const catalog: Record<string, { title: string; originalLanguage: string }> = catalogData;
 const roles = new Set<string>(ROLE_CODES);
 const object = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-export type ValidationResult = { ok: true; value: Submission } | { ok: false; fields: string[] };
+export type ValidationResult = { ok: true; value: Submission; turnstileToken: string } | { ok: false; fields: string[] };
 
 export function validateSubmission(input: unknown): ValidationResult {
   const fields = new Set<string>();
@@ -28,7 +28,9 @@ export function validateSubmission(input: unknown): ValidationResult {
     try { return canonicalLanguageTag(tag); } catch { fail(path); return ""; }
   }
 
-  const root = record(input, "$", ["schemaVersion", "script", "interfaceLanguage", "interpretation", "privateContact", "consent"]);
+  const root = record(input, "$", ["schemaVersion", "script", "interfaceLanguage", "interpretation", "privateContact", "consent", "turnstileToken"]);
+  const turnstileToken = text(root.turnstileToken, "turnstileToken", 2048);
+  if (/\s/.test(turnstileToken)) fail("turnstileToken");
   if (root.schemaVersion !== 1) fail("schemaVersion");
   const script = record(root.script, "script", ["id", "originalLanguage"]);
   const id = text(script.id, "script.id", 100);
@@ -75,7 +77,7 @@ export function validateSubmission(input: unknown): ValidationResult {
   if (consent.shareRecording !== true) fail("consent.shareRecording");
   if (consent.publishCredits !== true) fail("consent.publishCredits");
   if (fields.size) return { ok: false, fields: [...fields] };
-  return { ok: true, value: {
+  return { ok: true, turnstileToken, value: {
     schemaVersion: 1, script: { id, originalLanguage }, interfaceLanguage: root.interfaceLanguage as "sv" | "en",
     interpretation: { title, videoUrl, languages, credits, description },
     privateContact: { email }, consent: { shareRecording: true, publishCredits: true }

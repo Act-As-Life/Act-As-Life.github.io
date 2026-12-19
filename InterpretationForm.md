@@ -1,6 +1,6 @@
 # Formulär för inspelade tolkningar
 
-Formuläret är endast frontend. Det finns ingen mottagare, databas, Worker, GitHub-integration eller videouppladdning. Inget skickas eller sparas på webbplatsen. Vid godkänd validering skrivs ett JSON-dokument till webbläsarens utvecklarkonsol.
+Formuläret är en förhandsgranskning utan ansluten Worker-endpoint eller videouppladdning. Turnstile kontaktar Cloudflare för säkerhetskontrollen; själva bidraget skickas inte. Vid godkänd klientvalidering och widgetkontroll skrivs JSON till utvecklarkonsolen, med token ersatt av `[REDACTED]`. En separat Worker verifierar token före GitHub när den anropas direkt. Se [Turnstile.md](Turnstile.md).
 
 ## Hitta formuläret
 
@@ -69,20 +69,22 @@ Referenser: [BCP 47 / RFC 5646](https://www.rfc-editor.org/rfc/rfc5646), [IANA:s
 | `src/assets/interpretations/languages.js` | BCP 47-syntax och normalisering |
 | `src/assets/interpretations/validation.js` | Ren validering som returnerar fält-ID och översättningsnyckel |
 | `src/assets/interpretations/data.js` | Ren sammanställning till ett versionsmärkt JSON-objekt |
+| `src/assets/interpretations/turnstile.js` | Widget, inläsning, token och återförsök |
 | `src/assets/interpretations/form.js` | DOM, lägga till/ta bort medverkan, fokus, felvisning och konsolutskrift |
 | `src/_data/productionRoles.js`, `src/_data/formLimits.js` | Ger Eleventy tillgång till samma koder och gränser som klienten |
 | `src/_data/translations/{sv,en}.json` | Alla formulärtexter, funktionsnamn och valideringsmeddelanden |
 | `tools/interpretation.test.mjs` | Tester av språk, validering och JSON-data |
 
-Validering och datasammanställning använder inte DOM eller nätverk. En framtida transportmodul kan få objektet från `buildInterpretationData` i det markerade steget i `form.js`, där konsolutskriften nu finns. En Worker behöver göra egen validering och manus-ID-kontroll. Kontaktuppgifter ska fortsätta hållas åtskilda från publicerbart innehåll. Det befintliga formatet för administrativt publicerade inspelningar i manusens metadata ändras inte automatiskt av formuläret.
+Validering och datasammanställning använder inte DOM eller nätverk. En framtida transportmodul kan få objektet från `buildInterpretationData` i det markerade steget i `form.js`, där konsolutskriften nu finns. Workern gör egen validering, manus-ID-kontroll och Siteverify-verifiering. Kontaktuppgifter ska fortsätta hållas åtskilda från publicerbart innehåll. Det befintliga formatet för administrativt publicerade inspelningar i manusens metadata ändras inte automatiskt av formuläret.
 
 ## JSON-format, version 1
 
-Följande är testuppgifter, inte ett verkligt bidrag:
+Följande är en konsolförhandsgranskning med testuppgifter. En riktig request behöver en färsk token i stället för `[REDACTED]`:
 
 ```json
 {
   "schemaVersion": 1,
+  "turnstileToken": "[REDACTED]",
   "script": { "id": "aal-script-0001", "originalLanguage": "en" },
   "interfaceLanguage": "sv",
   "interpretation": {
@@ -115,7 +117,7 @@ npm start
 3. Välj **Kontrollera uppgifterna** utan att fylla i. Kontrollera felöversikten, att den får fokus och att dess länkar fokuserar rätt fält. Ingen JSON ska skrivas ut.
 4. Ange en extern HTTP-/HTTPS-länk, en eller flera språkkoder, medverkande och en e-postadress. Bekräfta båda tillstånden. Lägg gärna till samma namn som både skådespelare och regissör.
 5. Kontrollera att rollfigur bara visas för skådespelare och att **Övrigt** kräver en egen beskrivning. Lägg till och ta bort flera rader med tangentbordet.
-6. Kontrollera igen. JSON ska visas i konsolen och sidan ska tydligt säga att inget har skickats eller sparats. Kontrollera även att Enter i ett textfält inte orsakar en vanlig formulärsändning.
+6. Vänta på Turnstile-kontrollen (officiell testnyckel används av `npm start`). Kontrollera igen. JSON ska visas i konsolen och sidan ska tydligt säga att inget har skickats eller sparats. Kontrollera även att Enter i ett textfält inte orsakar en vanlig formulärsändning.
 7. Prova **Utan dialog**: JSON ska innehålla `languages: ["zxx"]`.
 8. Byt till EN och kontrollera att samma manus fortfarande är valt och alla texter är engelska. Ett påbörjat utkast återställs vid sidbytet.
 9. Kontrollera på mobil och med JavaScript avstängt. Utan JavaScript är fälten avstängda och sidan förklarar varför. Ingen vanlig formulärsändning kan göras.

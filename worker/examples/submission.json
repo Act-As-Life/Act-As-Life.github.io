@@ -31,5 +31,6 @@
   "consent": {
     "shareRecording": true,
     "publishCredits": true
-  }
+  },
+  "turnstileToken": "XXXX.DUMMY.TOKEN.XXXX"
 }

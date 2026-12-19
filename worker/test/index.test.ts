@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorker } from "../src/index.ts";
+import { SITEVERIFY_URL } from "../src/turnstile.ts";
 import { issueBody } from "../src/github.ts";
 import { createLocalExceptionFormatter, localDiagnosticsEnabled } from "../src/local-diagnostics.ts";
 import type { Fetcher } from "../src/github.ts";
@@ -12,7 +13,7 @@ import type { Env, ReceivedSubmission } from "../src/types.ts";
 import { MAX_REQUEST_BYTES } from "../src/types.ts";
 import fixture from "../examples/submission.json" with { type: "json" };
 
-const env: Env = { GITHUB_TOKEN: "test-only-token", GITHUB_OWNER: "Act-As-Life", GITHUB_REPO: "submissions", ALLOWED_ORIGINS: "https://actaslife.org,http://localhost:8080,http://127.0.0.1:8080" };
+const env: Env = { GITHUB_TOKEN: "test-only-token", TURNSTILE_SECRET_KEY: "test-only-turnstile-secret", TURNSTILE_EXPECTED_HOSTNAME: "actaslife.org", GITHUB_OWNER: "Act-As-Life", GITHUB_REPO: "submissions", ALLOWED_ORIGINS: "https://actaslife.org,http://localhost:8080,http://127.0.0.1:8080" };
 const endpoint = "http://localhost:8787/api/submit-interpretation";
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 function request(body: unknown = fixture, headers: HeadersInit = {}): Request {
@@ -27,6 +28,9 @@ function changed(path: string, value: unknown): unknown {
   if (value === undefined) delete node[key]; else node[key] = value;
   return copy;
 }
+function withTurnstile(fetcher: Fetcher): Fetcher {
+  return async (input, init) => String(input) === SITEVERIFY_URL ? json({ success: true, hostname: "actaslife.org" }) : fetcher(input, init);
+}
 function github(options: { metadataStatus?: number; issueStatus?: number; metadata?: unknown; throwNetwork?: boolean } = {}) {
   const calls: { url: string; init?: RequestInit }[] = [];
   const fetcher: Fetcher = async (input, init) => {
@@ -36,7 +40,7 @@ function github(options: { metadataStatus?: number; issueStatus?: number; metada
     return json({ id: 123, html_url: "https://github.com/private/issue", message: "Internal test@example.test test-only-token" }, options.issueStatus ?? 201);
   };
   const logs: GitHubDiagnostic[] = [];
-  return { calls, logs, worker: createWorker(fetcher, event => { logs.push(event); }) };
+  return { calls, logs, worker: createWorker(withTurnstile(fetcher), event => { logs.push(event); }) };
 }
 
 test("valid schemaVersion 1 creates one private GitHub issue with UUID, UTC date and complete JSON", async () => {
@@ -62,7 +66,9 @@ test("valid schemaVersion 1 creates one private GitHub issue with UUID, UTC date
   assert.match(structured.submittedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   assert.ok(Math.abs(Date.now() - Date.parse(structured.submittedAt)) < 5000);
   const { submissionId, submittedAt, ...original } = structured;
-  assert.deepEqual(original, fixture);
+  const { turnstileToken, ...expected } = fixture;
+  assert.deepEqual(original, expected);
+  assert.ok(!issue.body.includes(turnstileToken));
 });
 
 test("each required field is checked, including strict types and required nested objects", async () => {
@@ -217,7 +223,7 @@ test("each accepted submission receives a fresh UUID", async () => {
 
 function assertPrivateValuesAbsent(logs: GitHubDiagnostic[]): void {
   const serialized = JSON.stringify(logs);
-  for (const value of [env.GITHUB_TOKEN!, "Authorization", fixture.privateContact.email, fixture.interpretation.title, fixture.interpretation.videoUrl, fixture.interpretation.description, fixture.interpretation.credits[0]!.name, JSON.stringify(fixture), "test@example.test"]) assert.ok(!serialized.includes(value), "Sensitive value must not occur in diagnostics");
+  for (const value of [env.GITHUB_TOKEN!, env.TURNSTILE_SECRET_KEY!, fixture.turnstileToken, "Authorization", fixture.privateContact.email, fixture.interpretation.title, fixture.interpretation.videoUrl, fixture.interpretation.description, fixture.interpretation.credits[0]!.name, JSON.stringify(fixture), "test@example.test"]) assert.ok(!serialized.includes(value), "Sensitive value must not occur in diagnostics");
 }
 
 test("successful operations log GET and POST destinations and statuses but no submitted fields or headers", async () => {
@@ -248,7 +254,7 @@ test("issue failure logs POST status and only the allowlisted top-level message"
   const fetcher: Fetcher = async (_url, init) => init?.method === "POST"
     ? json({ message: "Validation Failed", errors: [{ value: fixture.privateContact.email }], ...fixture }, 422)
     : json({ private: true, visibility: "private", has_issues: true });
-  const response = await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env);
+  const response = await createWorker(withTurnstile(fetcher), event => { logs.push(event); }).fetch(request(), env);
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
   assert.deepEqual(logs.at(-1), { event: "github_error", method: "POST", destination: "https://api.github.com/repos/Act-As-Life/submissions/issues", status: 422, message: "Validation Failed" });
@@ -279,7 +285,7 @@ test("fetch exceptions log type and filtered message while keeping private excep
 test("a standard fetch exception keeps its useful message and allowlisted DNS cause code only", async () => {
   const logs: GitHubDiagnostic[] = [];
   const fetcher: Fetcher = async () => { throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND", token: env.GITHUB_TOKEN, submission: fixture } }); };
-  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env)).status, 502);
+  assert.equal((await createWorker(withTurnstile(fetcher), event => { logs.push(event); }).fetch(request(), env)).status, 502);
   assert.deepEqual(logs.at(-1), { event: "github_exception", phase: "fetch", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", errorType: "TypeError", message: "fetch failed", causeCode: "ENOTFOUND" });
   assertPrivateValuesAbsent(logs);
   const custom = new Error(fixture.privateContact.email);
@@ -294,7 +300,7 @@ test("POST fetch failures identify the issue destination, never request options 
     if (init?.method === "POST") throw new TypeError("Failed to fetch");
     return json({ private: true, visibility: "private", has_issues: true });
   };
-  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env)).status, 502);
+  assert.equal((await createWorker(withTurnstile(fetcher), event => { logs.push(event); }).fetch(request(), env)).status, 502);
   assert.deepEqual(logs.at(-1), { event: "github_exception", phase: "fetch", method: "POST", destination: "https://api.github.com/repos/Act-As-Life/submissions/issues", errorType: "TypeError", message: "Failed to fetch" });
   assertPrivateValuesAbsent(logs);
 });
@@ -302,7 +308,7 @@ test("POST fetch failures identify the issue destination, never request options 
 test("unreadable metadata logs response-phase exception without exposing a JSON snippet", async () => {
   const logs: GitHubDiagnostic[] = [];
   const fetcher: Fetcher = async () => new Response(fixture.privateContact.email + " " + env.GITHUB_TOKEN, { status: 200 });
-  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env)).status, 502);
+  assert.equal((await createWorker(withTurnstile(fetcher), event => { logs.push(event); }).fetch(request(), env)).status, 502);
   const last = logs.at(-1);
   assert.ok(last?.event === "github_exception");
   assert.equal(last.phase, "response");
@@ -322,7 +328,7 @@ test("diagnostic reads are bounded and non-JSON, HTML and object messages are ne
 test("logger failure cannot alter a successful operation or its original client error", async () => {
   for (const status of [201, 403]) {
     const fetcher: Fetcher = async (_url, init) => init?.method === "POST" ? json({ message: "Bad credentials" }, status) : json({ private: true, visibility: "private", has_issues: true });
-    const response = await createWorker(fetcher, () => { throw Error("Logger failed"); }).fetch(request(), env);
+    const response = await createWorker(withTurnstile(fetcher), () => { throw Error("Logger failed"); }).fetch(request(), env);
     assert.equal(response.status, status === 201 ? 201 : 502);
     if (status !== 201) assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
   }
@@ -332,7 +338,7 @@ test("default console diagnostics receive only explicitly selected safe fields",
   const logs: GitHubDiagnostic[] = [];
   for (const method of ["info", "warn", "error"] as const) context.mock.method(console, method, (event: GitHubDiagnostic) => { logs.push(event); });
   const fetcher: Fetcher = async () => json({ message: "Bad credentials", ...fixture }, 401);
-  assert.equal((await createWorker(fetcher).fetch(request(), env)).status, 502);
+  assert.equal((await createWorker(withTurnstile(fetcher)).fetch(request(), env)).status, 502);
   assert.equal(logs.length, 3);
   assertPrivateValuesAbsent(logs);
   consoleDiagnostics({ event: "github_exception", phase: "fetch", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", ...safeException(new TypeError("fetch failed")) });
@@ -357,7 +363,7 @@ test("local debug keeps an unknown technical message and stack while masking sec
     error.stack = "TypeError: " + message + "\n    at githubRequest (worker/src/github.ts:55:21)";
     throw error;
   };
-  const response = await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" });
+  const response = await createWorker(withTurnstile(fetcher), event => { logs.push(event); }).fetch(request(), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" });
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
   const event = logs.at(-1);
@@ -370,7 +376,7 @@ test("local debug keeps an unknown technical message and stack while masking sec
 test("public URLs retain strict filtering even if the local debug flag is supplied", async () => {
   const logs: GitHubDiagnostic[] = [];
   const fetcher: Fetcher = async () => { throw new TypeError("Unrecognized internal technical detail"); };
-  const response = await createWorker(fetcher, event => { logs.push(event); }).fetch(new Request("https://actaslife.org/api/submit-interpretation", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:8080" }, body: JSON.stringify(fixture) }), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" });
+  const response = await createWorker(withTurnstile(fetcher), event => { logs.push(event); }).fetch(new Request("https://actaslife.org/api/submit-interpretation", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:8080" }, body: JSON.stringify(fixture) }), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" });
   assert.equal(response.status, 502);
   const event = logs.at(-1);
   assert.ok(event?.event === "github_exception");
@@ -435,4 +441,123 @@ test("an injected fetch implementation is used as provided without a hidden nati
   assert.equal((await worker.fetch(request(), env)).status, 201);
   assert.equal(calls.length, 2);
   assert.equal(nativeCalls, 0);
+});
+
+
+function protectedWorker(reply: unknown = { success: true, hostname: "actaslife.org" }, options: { status?: number; failNetwork?: boolean; malformed?: boolean } = {}) {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher: Fetcher = async (input, init) => {
+    calls.push({ url: String(input), init });
+    if (String(input) === SITEVERIFY_URL) {
+      if (options.failNetwork) throw new TypeError("Private " + fixture.turnstileToken + " " + env.TURNSTILE_SECRET_KEY);
+      if (options.malformed) return new Response("not-json", { status: 200 });
+      return json(reply, options.status || 200);
+    }
+    return init?.method === "POST" ? json({ id: 1 }, 201) : json({ private: true, visibility: "private", has_issues: true });
+  };
+  return { calls, logs, worker: createWorker(fetcher, event => { logs.push(event); }) };
+}
+const githubCalls = (calls: { url: string }[]) => calls.filter(call => call.url.startsWith("https://api.github.com/"));
+
+test("Turnstile succeeds before any GitHub request and its token and secret never enter the issue", async () => {
+  const { worker, calls, logs } = protectedWorker();
+  assert.equal((await worker.fetch(request(), env)).status, 201);
+  assert.equal(calls[0]!.url, SITEVERIFY_URL);
+  assert.equal(calls[0]!.init?.method, "POST");
+  assert.equal(calls[0]!.init?.redirect, "manual");
+  assert.deepEqual(JSON.parse(String(calls[0]!.init?.body)), { secret: env.TURNSTILE_SECRET_KEY, response: fixture.turnstileToken });
+  assert.equal(githubCalls(calls).length, 2);
+  const issueBody = String(calls.at(-1)!.init?.body);
+  for (const secret of [fixture.turnstileToken, "turnstileToken", env.TURNSTILE_SECRET_KEY!]) assert.ok(!issueBody.includes(secret));
+  assertPrivateValuesAbsent(logs);
+});
+
+test("missing, empty, mistyped or overlong tokens are rejected without contacting any external API", async () => {
+  for (const token of [undefined, "", null, 123, "a".repeat(2049), "token\nvalue"]) {
+    const { worker, calls } = protectedWorker();
+    const response = await worker.fetch(request(changed("turnstileToken", token)), env);
+    assert.equal(response.status, 422);
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("invalid, expired and already-spent tokens stop before GitHub", async () => {
+  for (const code of ["invalid-input-response", "timeout-or-duplicate", "bad-request"]) {
+    const { worker, calls, logs } = protectedWorker({ success: false, "error-codes": [code] });
+    const response = await worker.fetch(request(), env);
+    assert.equal(response.status, 403);
+    assert.deepEqual(await response.json(), { error: { code: "turnstile_failed" } });
+    assert.equal(githubCalls(calls).length, 0);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(logs, []);
+  }
+});
+
+test("production verifies the exact hostname, rejecting missing or lookalike domains", async () => {
+  for (const hostname of [undefined, "localhost", "example.com", "actaslife.org.attacker.test"]) {
+    const { worker, calls } = protectedWorker({ success: true, hostname });
+    assert.equal((await worker.fetch(request(), env)).status, 403);
+    assert.equal(githubCalls(calls).length, 0);
+  }
+});
+
+test("Siteverify network failure, non-200, redirect, malformed JSON and malformed success all fail closed", async () => {
+  for (const options of [{ failNetwork: true }, { status: 503 }, { status: 302 }, { malformed: true }]) {
+    const { worker, calls, logs } = protectedWorker(undefined, options);
+    const response = await worker.fetch(request(), env);
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: { code: "turnstile_unavailable" } });
+    assert.equal(githubCalls(calls).length, 0);
+    assert.deepEqual(logs, []);
+  }
+  const { worker, calls } = protectedWorker({ success: "true", hostname: "actaslife.org" });
+  assert.equal((await worker.fetch(request(), env)).status, 502);
+  assert.equal(githubCalls(calls).length, 0);
+});
+
+test("missing Turnstile configuration fails closed", async () => {
+  for (const config of [{ ...env, TURNSTILE_SECRET_KEY: undefined }, { ...env, TURNSTILE_EXPECTED_HOSTNAME: undefined }]) {
+    const { worker, calls } = protectedWorker();
+    assert.equal((await worker.fetch(request(), config)).status, 503);
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("official dummy keys are allowed only with an explicit local mode and loopback request", async () => {
+  const config = { ...env, TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA", TURNSTILE_TEST_MODE: "true" };
+  const local = protectedWorker({ success: true, hostname: "example.com" });
+  assert.equal((await local.worker.fetch(request(), config)).status, 201);
+  const production = protectedWorker({ success: true, hostname: "example.com" });
+  const publicRequest = new Request("https://actaslife.org/api/submit-interpretation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fixture) });
+  assert.equal((await production.worker.fetch(publicRequest, config)).status, 503);
+  assert.equal(production.calls.length, 0);
+  const noMode = protectedWorker({ success: true, hostname: "example.com" });
+  assert.equal((await noMode.worker.fetch(request(), { ...config, TURNSTILE_TEST_MODE: undefined })).status, 503);
+  assert.equal(noMode.calls.length, 0);
+});
+
+test("a repeated request rejected by Siteverify creates no second GitHub issue", async () => {
+  let spent = false;
+  let issues = 0;
+  const fetcher: Fetcher = async (input, init) => {
+    if (String(input) === SITEVERIFY_URL) {
+      if (spent) return json({ success: false, "error-codes": ["timeout-or-duplicate"] });
+      spent = true;
+      return json({ success: true, hostname: "actaslife.org" });
+    }
+    if (init?.method === "POST") { issues++; return json({ id: 1 }, 201); }
+    return json({ private: true, visibility: "private", has_issues: true });
+  };
+  const worker = createWorker(fetcher, () => {});
+  assert.equal((await worker.fetch(request(), env)).status, 201);
+  assert.equal((await worker.fetch(request(), env)).status, 403);
+  assert.equal(issues, 1);
+});
+
+test("even extended local GitHub exception diagnostics redact the ephemeral Turnstile token", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher = withTurnstile(async () => { throw new TypeError("Technical failure " + fixture.turnstileToken); });
+  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" })).status, 502);
+  assertPrivateValuesAbsent(logs);
 });

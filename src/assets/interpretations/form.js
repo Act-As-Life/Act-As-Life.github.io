@@ -1,5 +1,6 @@
 import { validateInterpretation } from "./validation.js";
-import { buildInterpretationData } from "./data.js";
+import { buildInterpretationData, previewInterpretationData } from "./data.js";
+import { createTurnstileChallenge } from "./turnstile.js";
 
 const form = document.querySelector("#interpretation-form");
 if (form) {
@@ -15,6 +16,18 @@ if (form) {
   const noDialogue = form.querySelector("#no-dialogue");
   const script = { id: form.dataset.scriptId, originalLanguage: form.dataset.scriptLanguage, interfaceLanguage: form.dataset.interfaceLanguage };
   let sequence = 0;
+  const retryChallenge = form.querySelector("[data-turnstile-retry]");
+  const challengeStatus = form.querySelector("[data-turnstile-status]");
+  const challenge = createTurnstileChallenge({
+    container: form.querySelector("[data-turnstile-widget]"), siteKey: form.dataset.turnstileSiteKey,
+    language: script.interfaceLanguage,
+    onState(state) {
+      challengeStatus.textContent = text.turnstile[state];
+      retryChallenge.hidden = !["expired", "failed"].includes(state);
+      if (["expired", "failed"].includes(state)) clearFeedback();
+    }
+  });
+  retryChallenge.addEventListener("click", () => { clearFeedback(); challenge.reset(); });
 
   function clearFeedback() { feedback.hidden = true; }
   function clearErrors() {
@@ -106,13 +119,18 @@ if (form) {
     clearFeedback();
     const draft = readDraft();
     const errors = validateInterpretation(draft, script);
+    if (!challenge.getToken()) errors.push({ field: "turnstile-check", key: "turnstile" });
     if (errors.length) { showErrors(errors); return; }
     clearErrors();
-    const payload = buildInterpretationData(draft, script);
-    // Future integration point: pass payload to a separate transport after server-side validation exists.
-    console.log(JSON.stringify(payload, null, 2));
-    feedback.textContent = text.success;
-    feedback.hidden = false;
+    const token = challenge.takeToken();
+    if (!token) { showErrors([{ field: "turnstile-check", key: "turnstile" }]); return; }
+    try {
+      const payload = buildInterpretationData(draft, script, token);
+      // Preview only: no Worker URL, fetch or production submission is configured.
+      console.log(JSON.stringify(previewInterpretationData(payload), null, 2));
+      feedback.textContent = text.success;
+      feedback.hidden = false;
+    } finally { challenge.reset(); }
   });
   noDialogue.addEventListener("change", () => {
     languages.disabled = noDialogue.checked;

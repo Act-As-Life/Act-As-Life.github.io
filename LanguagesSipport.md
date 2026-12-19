@@ -117,3 +117,7 @@ Kontrollera även i en webbläsare att SV / EN går till rätt sida, att valet g
 Formuläret genereras per manus under `/sv/scripts/<filnamn>/share/` och `/en/scripts/<filnamn>/share/`. Det följer samma språkval och hreflang som övriga sidor. Fälten `form`, `pages.interpretation` och `script.send` i översättningsfilerna innehåller texter, funktionsnamn och valideringsmeddelanden. Nya språk behöver översätta även dessa nycklar.
 
 Formuläret skiljer på gränssnittsspråk, manusets originalspråk och tolkningens språk. Ett språkbyte leder till samma manusformulär, men sparar inte det påbörjade utkastet. Själva formulärinteraktionen kräver JavaScript; utan JavaScript visas information och avstängda fält. Se [InterpretationForm.md](InterpretationForm.md) för detaljer och teststeg.
+
+## Turnstile
+
+Widgetens språk följer formulärets gränssnittsspråk, inte manusets eller tolkningens språk. Etiketter, statusmeddelanden, fel och knappen för en ny kontroll ligger under `form` i båda översättningsfilerna. Lägg till motsvarande texter och ett språk som Turnstile stöder när gränssnittet utökas. Se [Turnstile.md](Turnstile.md).

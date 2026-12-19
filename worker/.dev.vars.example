@@ -1,2 +1,5 @@
 # Local Worker secret only. Copy to .dev.vars and replace locally.
 GITHUB_TOKEN="replace-with-your-fine-grained-token"
+
+# Official PUBLIC test key for local development only. Never use in production.
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"

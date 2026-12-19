@@ -1,6 +1,7 @@
 import { ApiError } from "./errors.ts";
 import { validateSubmission } from "./validation.ts";
 import { createIssue } from "./github.ts";
+import { verifyTurnstile } from "./turnstile.ts";
 import { consoleDiagnostics } from "./diagnostics.ts";
 import { createLocalExceptionFormatter, localDiagnosticsEnabled } from "./local-diagnostics.ts";
 import type { DiagnosticLogger } from "./diagnostics.ts";
@@ -64,8 +65,9 @@ export function createWorker(fetcher: Fetcher = fetch, logger: DiagnosticLogger 
       try {
         const result = validateSubmission(await readJson(request));
         if (!result.ok) return reply(422, { error: { code: "validation_failed", fields: result.fields } });
+        await verifyTurnstile(result.turnstileToken, request.url, env, fetcher);
         const submission: ReceivedSubmission = { ...result.value, submissionId: crypto.randomUUID(), submittedAt: new Date().toISOString() };
-        const formatException = localDiagnosticsEnabled(request.url, env) ? createLocalExceptionFormatter(env, submission) : undefined;
+        const formatException = localDiagnosticsEnabled(request.url, env) ? createLocalExceptionFormatter(env, submission, [result.turnstileToken]) : undefined;
         await createIssue(submission, env, fetcher, logger, formatException);
         return reply(201, { submissionId: submission.submissionId });
       } catch (error) {

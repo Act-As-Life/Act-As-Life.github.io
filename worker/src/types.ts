@@ -1,5 +1,8 @@
 export interface Env {
   GITHUB_TOKEN?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  TURNSTILE_EXPECTED_HOSTNAME?: string;
+  TURNSTILE_TEST_MODE?: string;
   LOCAL_GITHUB_DIAGNOSTICS?: string;
   GITHUB_OWNER?: string;
   GITHUB_REPO?: string;

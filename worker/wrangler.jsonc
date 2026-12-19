@@ -16,11 +16,13 @@
   "vars": {
     "GITHUB_OWNER": "Act-As-Life",
     "GITHUB_REPO": "submissions",
-    "ALLOWED_ORIGINS": "https://actaslife.org,http://localhost:8080,http://127.0.0.1:8080"
+    "ALLOWED_ORIGINS": "https://actaslife.org,http://localhost:8080,http://127.0.0.1:8080",
+    "TURNSTILE_EXPECTED_HOSTNAME": "actaslife.org"
   },
   "secrets": {
     "required": [
-      "GITHUB_TOKEN"
+      "GITHUB_TOKEN",
+      "TURNSTILE_SECRET_KEY"
     ]
   }
 }

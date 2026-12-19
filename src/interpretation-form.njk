@@ -14,7 +14,7 @@ permalink: "/{{ edition.locale }}/scripts/{{ edition.script.fileSlug }}/share/"
 <div class="interpretation-form-wrap">
   <aside class="notice" id="form-preview-notice">{{ t.form.preview }}</aside>
   <noscript><p class="notice">{{ t.form.noScript }}</p></noscript>
-  <form id="interpretation-form" class="interpretation-form" novalidate aria-describedby="form-preview-notice" data-script-id="{{ work.id }}" data-script-language="{{ work.scriptLanguage }}" data-interface-language="{{ locale }}">
+  <form id="interpretation-form" class="interpretation-form" novalidate aria-describedby="form-preview-notice" data-script-id="{{ work.id }}" data-script-language="{{ work.scriptLanguage }}" data-interface-language="{{ locale }}" data-turnstile-site-key="{{ turnstile.siteKey }}">
     <div id="form-context" class="form-context" tabindex="-1" aria-describedby="form-context-error">
       <p><strong>{{ t.form.selectedScript }}:</strong> <a href="{{ scriptRoute | localizedUrl(locale) }}" lang="{{ work.scriptLanguage }}">{{ work.title }}</a><br>{{ t.form.originalLanguage }}: {{ work.scriptLanguage | languageName(locale, work.languageName) }}</p>
       <p class="field-error" id="form-context-error" data-field-error hidden></p>
@@ -32,6 +32,14 @@ permalink: "/{{ edition.locale }}/scripts/{{ edition.script.fileSlug }}/share/"
       <div class="form-field"><label for="contact-email">{{ t.form.email }} *</label><input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="{{ formLimits.email }}" aria-describedby="contact-email-hint contact-email-error"><p id="contact-email-hint" class="form-hint">{{ t.form.emailHint }}</p><p id="contact-email-error" class="field-error" data-field-error hidden></p></div>
       <div class="form-field"><label class="checkbox-label" for="sharing-rights"><input id="sharing-rights" name="shareRecording" type="checkbox" required aria-describedby="sharing-rights-error">{{ t.form.sharingRights }} *</label><p id="sharing-rights-error" class="field-error" data-field-error hidden></p></div>
       <div class="form-field"><label class="checkbox-label" for="credit-permission"><input id="credit-permission" name="publishCredits" type="checkbox" required aria-describedby="credit-permission-error">{{ t.form.creditPermission }} *</label><p id="credit-permission-error" class="field-error" data-field-error hidden></p></div>
+      <fieldset id="turnstile-check" class="credits-group" tabindex="-1" aria-describedby="turnstile-hint turnstile-status turnstile-check-error">
+        <legend>{{ t.form.turnstileLabel }} *</legend>
+        <p id="turnstile-hint" class="form-hint">{{ t.form.turnstileHint }}</p>
+        <div data-turnstile-widget></div>
+        <p id="turnstile-status" class="form-hint" role="status" aria-live="polite" data-turnstile-status></p>
+        <p id="turnstile-check-error" class="field-error" data-field-error hidden></p>
+        <button class="button button-secondary" type="button" data-turnstile-retry hidden>{{ t.form.turnstileRetry }}</button>
+      </fieldset>
       <button class="button" type="submit">{{ t.form.check }}</button>
     </fieldset>
   </form>

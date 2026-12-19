@@ -2,7 +2,7 @@
 
 En fristående Cloudflare Worker i TypeScript. Den tar emot formulärets JSON med `schemaVersion: 1` och skapar ett issue för administrativ granskning i ett **privat** GitHub-repository.
 
-Det befintliga formuläret är inte anslutet och har inte ändrats. Ingen databas, automatisk publicering eller Turnstile ingår. Använd Workern endast lokalt för utveckling och test tills Turnstile har införts. Inget har driftsatts.
+Formuläret är inte anslutet till Workern. Turnstile verifieras före alla GitHub-anrop; ingen databas eller automatisk publicering ingår. Workern används fortfarande endast lokalt och har inte driftsatts. Se [Turnstile.md](../Turnstile.md) för testnycklar, Site Key och produktionsförberedelser.
 
 ## Installera
 
@@ -23,7 +23,7 @@ npm run build
 npm run check
 ```
 
-`build` använder `wrangler deploy --dry-run --outdir dist`. Det paketerar Workern lokalt och laddar **inte** upp eller driftsätter den. Automatiserade tester använder Node:s inbyggda testverktyg och en injicerad, mockad GitHub-klient. De gör inga riktiga GitHub-anrop.
+`build` använder `wrangler deploy --dry-run --outdir dist`. Det paketerar Workern lokalt och laddar **inte** upp eller driftsätter den. Automatiserade tester använder Node:s inbyggda testverktyg och en injicerad, mockad GitHub-klient. Siteverify mockas också. De gör inga riktiga externa API-anrop.
 
 ## Konfiguration
 
@@ -33,6 +33,7 @@ I `wrangler.jsonc` finns:
 | --- | --- |
 | `GITHUB_OWNER` | `Act-As-Life` |
 | `GITHUB_REPO` | `submissions` |
+| `TURNSTILE_EXPECTED_HOSTNAME` | `actaslife.org` |
 | `ALLOWED_ORIGINS` | `https://actaslife.org,http://localhost:8080,http://127.0.0.1:8080` |
 
 Repositoryt måste vara privat och ha Issues aktiverat. Workern kontrollerar detta med GitHubs API inför varje skapande och avbryter om det inte går att bekräfta. Ett publikt eller internt repository godtas inte. GitHub-anrop följer inte omdirigeringar.
@@ -42,6 +43,7 @@ Repositoryt måste vara privat och ha Issues aktiverat. Workern kontrollerar det
 ### Token lokalt
 
 ```powershell
+# Endast om .dev.vars inte redan finns:
 Copy-Item .dev.vars.example .dev.vars
 ```
 
@@ -49,11 +51,12 @@ Redigera sedan `.dev.vars` lokalt:
 
 ```dotenv
 GITHUB_TOKEN="din-fine-grained-token"
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
 ```
 
 Använd den befintliga fine-grained-token som har tillgång till målrepositoryt och **Issues: Read and write**. GitHubs automatiska läsrättighet för repositorymetadata används vid kontrollen av att repositoryt är privat. Token behöver inte tillgång till andra repositories eller rätt att publicera webbplatsinnehåll.
 
-Token hämtas ur `env.GITHUB_TOKEN`. Den ska inte läggas i `vars`, i källkod, i ett testanrop eller i webbplatsens frontend. `.dev.vars`, `.env`-filer, lokala Wrangler-konfigurationer och genererade filer ignoreras av Git. Bara `.dev.vars.example`, med ett ersättningsvärde, versionshanteras. Klistra inte in token i issues eller dokumentation.
+Token hämtas ur `env.GITHUB_TOKEN`. Den ska inte läggas i `vars`, i källkod, i ett testanrop eller i webbplatsens frontend. `.dev.vars`, `.env`-filer, lokala Wrangler-konfigurationer och genererade filer ignoreras av Git. Bara `.dev.vars.example`, med ett GitHub-ersättningsvärde och en offentlig Turnstile-testhemlighet, versionshanteras. Klistra inte in token i issues eller dokumentation.
 
 Ingen riktig token behövs för `npm test`. Utan token returnerar en annars giltig inskickning `503 service_not_configured` vid ett lokalt manuellt anrop.
 
@@ -65,11 +68,11 @@ npm run dev
 
 Det startar Wrangler lokalt på `http://127.0.0.1:8787`, endast på loopback-adressen. Ingen inloggning hos Cloudflare behövs för den lokala körningen. Stoppa med Ctrl+C.
 
-Konfigurationen har `workers_dev: false`, `preview_urls: false`, inga publika routes och ingen automatisk Worker-driftsättning. Det finns inget deploy-script. Ändra inte detta till publik drift innan Turnstile och det efterföljande säkerhetssteget är klara.
+Konfigurationen har `workers_dev: false`, `preview_urls: false`, inga publika routes och ingen automatisk Worker-driftsättning. Det finns inget deploy-script. Publik drift och anslutning av formuläret kräver ett separat steg. Lokal körning använder det uttryckliga Turnstile-testläget med officiella testhemligheter.
 
 ## Manuellt test
 
-`examples/submission.json` innehåller en komplett inskickning med tydliga testuppgifter och en reserverad exempeldomän. Du kan också kopiera schemaVersion 1-objektet från formulärets konsol till en lokal JSON-fil och använda den i anropet. Filen måste innehålla JSON, utan konsolprefix.
+`examples/submission.json` innehåller en komplett inskickning med tydliga testuppgifter och en reserverad exempeldomän. Filen innehåller även Cloudflares officiella dummy-token. Formulärets konsol maskerar token och kan därför inte användas direkt för ett API-anrop.
 
 Med en giltig token och ett korrekt konfigurerat privat repository skapar följande anrop **ett riktigt test-issue i GitHub**, även om Workern körs lokalt. Det är ingen simulering. Använd testuppgifter och ändra gärna testtiteln så att ärendet är lätt att känna igen.
 
@@ -119,14 +122,14 @@ Endpoint: `POST /api/submit-interpretation`, med `Content-Type: application/json
 | `201` | GitHub har bekräftat att issuet skapats; `submissionId` returneras |
 | `204` | Godkänd preflight |
 | `400` | Felaktig JSON, UTF-8 eller request-body |
-| `403` | Origin eller preflight tillåts inte |
+| `403` | Origin/preflight tillåts inte, eller Turnstile/hostname underkänns |
 | `404` | Okänd API-sökväg |
 | `405` | Fel HTTP-metod; svaret anger tillåtna metoder |
 | `413` | Request eller genererat issue överskrider storleksgränsen |
 | `415` | Fel Content-Type eller Content-Encoding |
 | `422` | JSON går att läsa men följer inte schemaVersion 1 |
-| `502` | GitHub-anrop misslyckades; interna uppgifter lämnas inte ut |
-| `503` | Konfiguration saknas eller ett privat repository med Issues kunde inte bekräftas |
+| `502` | GitHub- eller Siteverify-anrop misslyckades; interna uppgifter lämnas inte ut |
+| `503` | Konfiguration (inklusive Turnstile) saknas eller privat repository med Issues kunde inte bekräftas |
 | `504` | GitHub-anrop tog för lång tid |
 | `500` | Oväntat internt fel, utan intern feltext i svaret |
 
@@ -206,6 +209,7 @@ Referens: [Cloudflare: redirect-hantering](https://developers.cloudflare.com/wor
 | `src/languages.ts` | BCP 47-hjälpfunktion, baserad på befintlig frontend |
 | `src/types.ts` | JSON-typer, stabila funktionskoder och storleksgränser |
 | `src/script-catalog.json` | Tillåtna manus-ID:n och originalspråk |
+| `src/turnstile.ts` | Siteverify, testläge och exakt hostname-kontroll |
 | `src/github.ts` | Privatkontroll, issuesammanställning och GitHub REST API |
 | `src/diagnostics.ts` | Strukturerad loggning och strikt filtrering av feltexter |
 | `src/local-diagnostics.ts` | Avgränsat lokalt loggläge med maskering av message och stack |
@@ -215,6 +219,6 @@ Referens: [Cloudflare: redirect-hantering](https://developers.cloudflare.com/wor
 | `wrangler.jsonc` | Lokala inställningar och icke-hemliga variabler |
 | `.dev.vars.example` | Mall för lokal secret |
 
-Schema och funktionskoder behöver hållas i linje med frontend vid framtida ändringar. Workerns kod importerar inte filer från Eleventy-projektet. Ingen deploy-workflow har lagts till och inget befintligt frontendformulär har ändrats.
+Schema och funktionskoder behöver hållas i linje med frontend vid framtida ändringar. Workerns kod importerar inte filer från Eleventy-projektet. Ingen deploy-workflow har lagts till och formuläret är fortfarande frikopplat från Workern.
 
 Dokumentation: [Cloudflare Secrets](https://developers.cloudflare.com/workers/configuration/secrets/), [Wrangler-konfiguration](https://developers.cloudflare.com/workers/wrangler/configuration/), [GitHub: Create an issue](https://docs.github.com/en/rest/issues/issues#create-an-issue).

@@ -6,8 +6,8 @@ export function localDiagnosticsEnabled(url: string, env: Env): boolean {
   return env.LOCAL_GITHUB_DIAGNOSTICS === "true" && ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
 }
 
-export function createLocalExceptionFormatter(env: Env, submission: ReceivedSubmission): ExceptionFormatter {
-  const secrets: string[] = [];
+export function createLocalExceptionFormatter(env: Env, submission: ReceivedSubmission, additionalSecrets: string[] = []): ExceptionFormatter {
+  const secrets: string[] = [...additionalSecrets];
   const values: string[] = [];
   for (const [key, value] of Object.entries(env)) {
     if (/token|secret|password|api[_-]?key|private[_-]?key|credential|cookie/i.test(key) && typeof value === "string" && value) secrets.push(value, value.trim());

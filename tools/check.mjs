@@ -1,3 +1,4 @@
+import { turnstileConfig } from "./turnstile-config.mjs";
 import assert from "node:assert/strict";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { resolve, dirname, relative, sep } from "node:path";
@@ -54,6 +55,7 @@ console.log("Checked " + html.length + " HTML pages: language metadata, links, l
 
 for (const { code } of languages) {
   const form = await readFile(resolve(root, code, "scripts/the-chair-between-us/share/index.html"), "utf8");
+  assert.ok(form.includes('data-turnstile-site-key="' + turnstileConfig().siteKey + '"'), "Configured Turnstile key missing from generated HTML");
   assert.ok(form.includes('data-script-id="aal-script-0001"'), "Form must retain the permanent script ID");
   assert.ok(form.includes('data-script-language="en"'), "Form must retain the original script language");
   assert.ok(form.includes('type="module" src="/assets/interpretations/form.js"'), "Form controller missing");

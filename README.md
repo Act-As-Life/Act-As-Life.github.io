@@ -161,3 +161,7 @@ The sample is an AI-generated demonstration offered under CC BY 4.0 to the exten
 - [Eleventy documentation](https://www.11ty.dev/docs/)
 - [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 - [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/)
+
+## Turnstile
+
+The interpretation form uses Cloudflare Turnstile but remains disconnected from any production submission endpoint. Local development uses official test keys. Set the public `TURNSTILE_SITE_KEY` repository variable before publishing a production build; without it the form cannot pass its security check. The Worker requires its own `TURNSTILE_SECRET_KEY` secret and verifies the hostname before contacting GitHub. See [Turnstile.md](Turnstile.md) for local tests, configuration and limitations. No Worker deployment is included.

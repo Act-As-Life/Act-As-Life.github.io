@@ -204,7 +204,7 @@
     "first": "Share your",
     "second": "interpretation",
     "intro": "Add a link to your recording and tell us who took part.",
-    "preview": "This form is a test. Nothing is sent or saved by the website. Checking the details only writes them to your browser’s developer console.",
+    "preview": "This form is not yet connected to the submission service and sends no contributions. Checked details appear only in the developer console, with the security token masked.",
     "noScript": "JavaScript is needed to check this form and add credits. No details can be sent from this page.",
     "selectedScript": "Script",
     "originalLanguage": "Script’s original language",
@@ -253,7 +253,7 @@
       "creditAdded": "A new credit has been added.",
       "creditRemoved": "The credit has been removed.",
       "errorTitle": "Check these details",
-      "success": "The details are valid. Nothing has been sent or saved by the website. The JSON data is now in your browser’s developer console.",
+      "success": "The details have been checked locally. No contribution has been sent. JSON data is in the developer console with the security token masked.",
       "errors": {
         "script": "The script information is missing or invalid. Open the form again from the script page.",
         "title": "Enter a title.",
@@ -270,8 +270,19 @@
         "descriptionLength": "Use no more than 5000 characters for the description.",
         "email": "Enter a valid contact email address.",
         "sharingRights": "Confirm that you have the right to share the recording.",
-        "creditPermission": "Confirm that the names and credits may be published."
+        "creditPermission": "Confirm that the names and credits may be published.",
+        "turnstile": "Complete the security check. If it has expired, try it again."
+      },
+      "turnstile": {
+        "loading": "Loading the security check.",
+        "verified": "The check is complete.",
+        "expired": "The check has expired. Complete it again before retrying.",
+        "failed": "The check failed or could not load. Please try again.",
+        "unconfigured": "The security check is not configured. Contributions cannot be submitted."
       }
-    }
+    },
+    "turnstileLabel": "Security check",
+    "turnstileHint": "This check uses Cloudflare Turnstile. Your form details are not submitted in this preview.",
+    "turnstileRetry": "Try the check again"
   }
 }

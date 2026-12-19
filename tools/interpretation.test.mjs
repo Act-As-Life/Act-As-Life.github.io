@@ -15,7 +15,7 @@ const valid = (overrides = {}) => ({
 test("preselected script, interface language and interpretation languages stay distinct", () => {
   const draft = valid({ languageTags: "SV-se, en-GB, sv-SE" });
   assert.deepEqual(validateInterpretation(draft, script), []);
-  const payload = buildInterpretationData(draft, script);
+  const payload = buildInterpretationData(draft, script, "test-turnstile-token");
   assert.deepEqual(payload.script, { id: "aal-script-0001", originalLanguage: "en" });
   assert.equal(payload.interfaceLanguage, "sv");
   assert.deepEqual(payload.interpretation.languages, ["sv-SE", "en-GB"]);
@@ -31,13 +31,13 @@ test("required fields, both permissions and invalid contact address are rejected
 test("character is optional for actors, custom description required for other", () => {
   assert.deepEqual(validateInterpretation(valid({ credits: [credit({ character: "" })] }), script), []);
   assert.ok(validateInterpretation(valid({ credits: [credit({ role: "other" })] }), script).some(error => error.field === "credit-1-roleDetails"));
-  const data = buildInterpretationData(valid({ credits: [credit({ role: "other", roleDetails: "Movement", character: "A" })] }), script);
+  const data = buildInterpretationData(valid({ credits: [credit({ role: "other", roleDetails: "Movement", character: "A" })] }), script, "test-turnstile-token");
   assert.deepEqual(data.interpretation.credits, [{ name: "Test Performer", role: "other", roleDetails: "Movement" }]);
 });
 test("same name may have several credits without creating or guessing a person ID", () => {
   const draft = valid({ credits: [credit(), credit({ rowId: "2", role: "director" })] });
   assert.deepEqual(validateInterpretation(draft, script), []);
-  const credits = buildInterpretationData(draft, script).interpretation.credits;
+  const credits = buildInterpretationData(draft, script, "test-turnstile-token").interpretation.credits;
   assert.equal(credits.length, 2);
   assert.deepEqual(credits[1], { name: "Test Performer", role: "director" });
 });
@@ -48,7 +48,7 @@ test("every advertised role has a stable accepted code", () => {
 test("without dialogue uses zxx and ignores the disabled language field", () => {
   const draft = valid({ noDialogue: true, languageTags: "invalid_value" });
   assert.deepEqual(validateInterpretation(draft, script), []);
-  assert.deepEqual(buildInterpretationData(draft, script).interpretation.languages, ["zxx"]);
+  assert.deepEqual(buildInterpretationData(draft, script, "test-turnstile-token").interpretation.languages, ["zxx"]);
   assert.ok(validateInterpretation(valid({ languageTags: "zxx, en" }), script).some(error => error.field === "interpretation-languages"));
 });
 test("BCP 47 allows regional, script, extension, private-use and grandfathered tags", () => {
@@ -60,7 +60,7 @@ test("BCP 47 allows regional, script, extension, private-use and grandfathered t
 test("private contact and permissions are separate from public interpretation data", () => {
   const draft = valid({ title: "  A reading  ", description: "  Quiet rehearsal.  ", email: "  contact@example.test  " });
   const before = structuredClone(draft);
-  const payload = buildInterpretationData(draft, script);
+  const payload = buildInterpretationData(draft, script, "test-turnstile-token");
   assert.deepEqual(draft, before);
   assert.equal(payload.interpretation.title, "A reading");
   assert.equal(payload.interpretation.description, "Quiet rehearsal.");
