@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createWorker } from "../src/index.ts";
 import { issueBody } from "../src/github.ts";
 import type { Fetcher } from "../src/github.ts";
+import type { GitHubDiagnostic } from "../src/diagnostics.ts";
+import { consoleDiagnostics, readGitHubErrorMessage, safeException, safeGitHubMessage } from "../src/diagnostics.ts";
 import { validateSubmission } from "../src/validation.ts";
 import { canonicalLanguageTag } from "../src/languages.ts";
 import type { Env, ReceivedSubmission } from "../src/types.ts";
@@ -32,7 +34,8 @@ function github(options: { metadataStatus?: number; issueStatus?: number; metada
     if (init?.method !== "POST") return json(options.metadata ?? { private: true, visibility: "private", has_issues: true }, options.metadataStatus ?? 200);
     return json({ id: 123, html_url: "https://github.com/private/issue", message: "Internal test@example.test test-only-token" }, options.issueStatus ?? 201);
   };
-  return { calls, worker: createWorker(fetcher) };
+  const logs: GitHubDiagnostic[] = [];
+  return { calls, logs, worker: createWorker(fetcher, event => { logs.push(event); }) };
 }
 
 test("valid schemaVersion 1 creates one private GitHub issue with UUID, UTC date and complete JSON", async () => {
@@ -150,7 +153,7 @@ test("bad JSON and unsupported content types return suitable status codes", asyn
   assert.equal((await worker.fetch(request(fixture, { "Content-Encoding": "gzip" }), env)).status, 415);
 });
 
-test("GitHub errors and network exceptions are sanitized, not logged or returned", async () => {
+test("GitHub errors and network exceptions retain generic client errors", async () => {
   for (const options of [{ metadataStatus: 401 }, { issueStatus: 403 }, { issueStatus: 422 }, { issueStatus: 500 }, { throwNetwork: true }]) {
     const { worker } = github(options);
     const response = await worker.fetch(request(), env);
@@ -208,4 +211,129 @@ test("each accepted submission receives a fresh UUID", async () => {
   const first = await (await worker.fetch(request(), env)).json() as { submissionId: string };
   const second = await (await worker.fetch(request(), env)).json() as { submissionId: string };
   assert.notEqual(first.submissionId, second.submissionId);
+});
+
+
+function assertPrivateValuesAbsent(logs: GitHubDiagnostic[]): void {
+  const serialized = JSON.stringify(logs);
+  for (const value of [env.GITHUB_TOKEN!, "Authorization", fixture.privateContact.email, fixture.interpretation.title, fixture.interpretation.videoUrl, fixture.interpretation.description, fixture.interpretation.credits[0]!.name, JSON.stringify(fixture), "test@example.test"]) assert.ok(!serialized.includes(value), "Sensitive value must not occur in diagnostics");
+}
+
+test("successful operations log GET and POST destinations and statuses but no submitted fields or headers", async () => {
+  const { worker, logs } = github();
+  assert.equal((await worker.fetch(request(), env)).status, 201);
+  const destination = "https://api.github.com/repos/Act-As-Life/submissions";
+  assert.deepEqual(logs, [
+    { event: "github_request", method: "GET", destination },
+    { event: "github_response", method: "GET", destination, status: 200 },
+    { event: "github_request", method: "POST", destination: destination + "/issues" },
+    { event: "github_response", method: "POST", destination: destination + "/issues", status: 201 }
+  ]);
+  assertPrivateValuesAbsent(logs);
+});
+
+test("metadata failure logs the filtered GitHub message and keeps the original 502 client response", async () => {
+  const { worker, logs, calls } = github({ metadataStatus: 404, metadata: { message: "Not Found", errors: [{ value: fixture.privateContact.email }], request: fixture, token: env.GITHUB_TOKEN } });
+  const response = await worker.fetch(request(), env);
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
+  assert.equal(calls.length, 1);
+  assert.deepEqual(logs.at(-1), { event: "github_error", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", status: 404, message: "Not Found" });
+  assertPrivateValuesAbsent(logs);
+});
+
+test("issue failure logs POST status and only the allowlisted top-level message", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher: Fetcher = async (_url, init) => init?.method === "POST"
+    ? json({ message: "Validation Failed", errors: [{ value: fixture.privateContact.email }], ...fixture }, 422)
+    : json({ private: true, visibility: "private", has_issues: true });
+  const response = await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env);
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
+  assert.deepEqual(logs.at(-1), { event: "github_error", method: "POST", destination: "https://api.github.com/repos/Act-As-Life/submissions/issues", status: 422, message: "Validation Failed" });
+  assertPrivateValuesAbsent(logs);
+});
+
+test("unknown GitHub messages are masked entirely, including echoed form data and tokens", async () => {
+  const message = "Bad credentials: " + env.GITHUB_TOKEN + " " + JSON.stringify(fixture);
+  const { worker, logs } = github({ metadataStatus: 403, metadata: { message } });
+  assert.equal((await worker.fetch(request(), env)).status, 502);
+  const last = logs.at(-1);
+  assert.ok(last?.event === "github_error");
+  assert.equal(last.message, "[redacted: unrecognized GitHub error message]");
+  assertPrivateValuesAbsent(logs);
+  assert.equal(safeGitHubMessage("API rate limit exceeded for " + fixture.privateContact.email + " " + env.GITHUB_TOKEN), "API rate limit exceeded");
+  assert.equal(safeGitHubMessage("Resource protected by organization SAML enforcement. " + env.GITHUB_TOKEN), "Resource protected by organization SAML enforcement");
+});
+
+test("fetch exceptions log type and filtered message while keeping private exception text out", async () => {
+  const { worker, logs } = github({ throwNetwork: true });
+  const response = await worker.fetch(request(), env);
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
+  assert.deepEqual(logs.at(-1), { event: "github_exception", phase: "fetch", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", errorType: "Error", message: "[redacted: unrecognized exception message]" });
+  assertPrivateValuesAbsent(logs);
+});
+
+test("a standard fetch exception keeps its useful message and allowlisted DNS cause code only", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher: Fetcher = async () => { throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND", token: env.GITHUB_TOKEN, submission: fixture } }); };
+  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env)).status, 502);
+  assert.deepEqual(logs.at(-1), { event: "github_exception", phase: "fetch", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", errorType: "TypeError", message: "fetch failed", causeCode: "ENOTFOUND" });
+  assertPrivateValuesAbsent(logs);
+  const custom = new Error(fixture.privateContact.email);
+  custom.name = fixture.interpretation.credits[0]!.name;
+  assert.deepEqual(safeException(custom), { errorType: "Error", message: "[redacted: unrecognized exception message]" });
+  assert.deepEqual(safeException({ ...fixture, message: env.GITHUB_TOKEN }), { errorType: "NonErrorThrow", message: "[redacted: non-Error exception]" });
+});
+
+test("POST fetch failures identify the issue destination, never request options or body", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher: Fetcher = async (_url, init) => {
+    if (init?.method === "POST") throw new TypeError("Failed to fetch");
+    return json({ private: true, visibility: "private", has_issues: true });
+  };
+  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env)).status, 502);
+  assert.deepEqual(logs.at(-1), { event: "github_exception", phase: "fetch", method: "POST", destination: "https://api.github.com/repos/Act-As-Life/submissions/issues", errorType: "TypeError", message: "Failed to fetch" });
+  assertPrivateValuesAbsent(logs);
+});
+
+test("unreadable metadata logs response-phase exception without exposing a JSON snippet", async () => {
+  const logs: GitHubDiagnostic[] = [];
+  const fetcher: Fetcher = async () => new Response(fixture.privateContact.email + " " + env.GITHUB_TOKEN, { status: 200 });
+  assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), env)).status, 502);
+  const last = logs.at(-1);
+  assert.ok(last?.event === "github_exception");
+  assert.equal(last.phase, "response");
+  assert.equal(last.errorType, "SyntaxError");
+  assert.equal(last.message, "[redacted: unrecognized exception message]");
+  assertPrivateValuesAbsent(logs);
+});
+
+test("diagnostic reads are bounded and non-JSON, HTML and object messages are never printed", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream<Uint8Array>({ start(controller) { controller.enqueue(new Uint8Array(8193)); }, cancel() { cancelled = true; } });
+  assert.equal(await readGitHubErrorMessage(new Response(stream, { status: 500 })), "[unavailable: GitHub error message]");
+  assert.equal(cancelled, true);
+  for (const response of [new Response("<h1>" + fixture.privateContact.email + "</h1>", { status: 500 }), json({ message: fixture }, 400), new Response(null, { status: 500 })]) assert.equal(await readGitHubErrorMessage(response), "[unavailable: GitHub error message]");
+});
+
+test("logger failure cannot alter a successful operation or its original client error", async () => {
+  for (const status of [201, 403]) {
+    const fetcher: Fetcher = async (_url, init) => init?.method === "POST" ? json({ message: "Bad credentials" }, status) : json({ private: true, visibility: "private", has_issues: true });
+    const response = await createWorker(fetcher, () => { throw Error("Logger failed"); }).fetch(request(), env);
+    assert.equal(response.status, status === 201 ? 201 : 502);
+    if (status !== 201) assert.deepEqual(await response.json(), { error: { code: "github_unavailable" } });
+  }
+});
+
+test("default console diagnostics receive only explicitly selected safe fields", async context => {
+  const logs: GitHubDiagnostic[] = [];
+  for (const method of ["info", "warn", "error"] as const) context.mock.method(console, method, (event: GitHubDiagnostic) => { logs.push(event); });
+  const fetcher: Fetcher = async () => json({ message: "Bad credentials", ...fixture }, 401);
+  assert.equal((await createWorker(fetcher).fetch(request(), env)).status, 502);
+  assert.equal(logs.length, 3);
+  assertPrivateValuesAbsent(logs);
+  consoleDiagnostics({ event: "github_exception", phase: "fetch", method: "GET", destination: "https://api.github.com/repos/Act-As-Life/submissions", ...safeException(new TypeError("fetch failed")) });
+  assert.equal(logs.length, 4);
 });

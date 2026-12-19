@@ -1,6 +1,8 @@
 import { ApiError } from "./errors.ts";
 import { validateSubmission } from "./validation.ts";
 import { createIssue } from "./github.ts";
+import { consoleDiagnostics } from "./diagnostics.ts";
+import type { DiagnosticLogger } from "./diagnostics.ts";
 import type { Fetcher } from "./github.ts";
 import type { Env, ReceivedSubmission } from "./types.ts";
 import { MAX_REQUEST_BYTES } from "./types.ts";
@@ -34,7 +36,7 @@ async function readJson(request: Request): Promise<unknown> {
   catch { throw new ApiError(400, "invalid_json"); }
 }
 
-export function createWorker(fetcher: Fetcher = fetch) {
+export function createWorker(fetcher: Fetcher = fetch, logger: DiagnosticLogger = consoleDiagnostics) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
       const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin", "X-Content-Type-Options": "nosniff" });
@@ -62,7 +64,7 @@ export function createWorker(fetcher: Fetcher = fetch) {
         const result = validateSubmission(await readJson(request));
         if (!result.ok) return reply(422, { error: { code: "validation_failed", fields: result.fields } });
         const submission: ReceivedSubmission = { ...result.value, submissionId: crypto.randomUUID(), submittedAt: new Date().toISOString() };
-        await createIssue(submission, env, fetcher);
+        await createIssue(submission, env, fetcher, logger);
         return reply(201, { submissionId: submission.submissionId });
       } catch (error) {
         return error instanceof ApiError ? reply(error.status, { error: { code: error.code } }) : reply(500, { error: { code: "internal_error" } });

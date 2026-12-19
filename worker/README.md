@@ -158,7 +158,20 @@ Titeln börjar med `[Interpretation]` följt av tolkningens titel. Beskrivningen
 
 All användartext i beskrivningen ligger i kodblock med dynamiskt valda avgränsare. Det hindrar texten från att bryta sig ut och bli Markdown, HTML eller omnämnanden i ärendebeskrivningen. GitHub API-adressen är fast; endast ägare och repositorynamn är konfigurerbara.
 
-Workern loggar inte request-data, kontaktuppgifter, tokens eller GitHub-svar. Kontaktuppgifterna skickas bara i issuets body, efter kontrollen av privat repository. Inga publika filer, personregister eller webbplatssidor genereras av inskickningen.
+Workern loggar endast metod, destination, statuskod och säkerhetsfiltrerad diagnostik kring GitHub-anrop. Request-data, kontaktuppgifter, tokens, headers och kompletta GitHub-svar loggas aldrig. Kontaktuppgifterna skickas bara i issuets body, efter kontrollen av privat repository. Inga publika filer, personregister eller webbplatssidor genereras av inskickningen.
+
+## Felsök GitHub-anrop lokalt
+
+Efter omstart med `npm run dev` syns strukturerade loggrader:
+
+- `github_request`: `method` och `destination`, både för repositorykontrollen (GET) och issue-skapandet (POST).
+- `github_response`: samma uppgifter och GitHubs `status`.
+- `github_error`: status och ett filtrerat `message`. Exempelvis kan `Bad credentials`, `Not Found` och `Resource not accessible by personal access token` visas.
+- `github_exception`: `phase` (fetch eller response), `errorType` och filtrerat `message`. En känd DNS-/TLS-/anslutningskod kan också visas som `causeCode`.
+
+En tillåtelselista används för meddelanden. Okända GitHub- och undantagstexter maskeras helt, eftersom de kan innehålla återgivna formulärdata eller hemligheter. GitHubs `errors[]`, HTML-svar, stack traces och godtyckliga `cause`-objekt skrivs inte ut. Högst 8 KiB av ett felsvar läses för diagnostik. Klientens befintliga generiska felkoder är oförändrade.
+
+Om GET ger 401 eller 403 gäller felet tillgången till repositorymetadata. Om GET ger 200 men POST ger ett felsvar är det issue-skapandet som misslyckas. Loggarna ändrar inte request-resultatet och gör inga extra GitHub-anrop. Prova gärna med mockade tester först; en lokal körning med riktig token kan fortfarande skapa ett riktigt issue.
 
 ## Filer
 
@@ -170,6 +183,7 @@ Workern loggar inte request-data, kontaktuppgifter, tokens eller GitHub-svar. Ko
 | `src/types.ts` | JSON-typer, stabila funktionskoder och storleksgränser |
 | `src/script-catalog.json` | Tillåtna manus-ID:n och originalspråk |
 | `src/github.ts` | Privatkontroll, issuesammanställning och GitHub REST API |
+| `src/diagnostics.ts` | Strukturerad loggning och strikt filtrering av feltexter |
 | `src/errors.ts` | Kontrollerade, publika felkoder |
 | `test/index.test.ts` | Mockade API-tester, utan nätverksanrop till GitHub |
 | `examples/submission.json` | Manuella testuppgifter |

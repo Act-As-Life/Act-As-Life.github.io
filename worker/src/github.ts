@@ -1,6 +1,8 @@
 import type { Env, ReceivedSubmission } from "./types.ts";
 import { MAX_ISSUE_BYTES } from "./types.ts";
 import { ApiError } from "./errors.ts";
+import { consoleDiagnostics, emitDiagnostic, readGitHubErrorMessage, safeException } from "./diagnostics.ts";
+import type { DiagnosticLogger } from "./diagnostics.ts";
 import catalogData from "./script-catalog.json" with { type: "json" };
 
 export type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -33,7 +35,7 @@ export function issueBody(submission: ReceivedSubmission): string {
   ].join("\n\n");
 }
 
-export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher): Promise<void> {
+export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics): Promise<void> {
   const owner = env.GITHUB_OWNER || "";
   const repo = env.GITHUB_REPO || "";
   const token = env.GITHUB_TOKEN?.trim();
@@ -44,18 +46,37 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
   const headers = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "Act-As-Life-Submissions", "Content-Type": "application/json" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
+  async function githubRequest(method: "GET" | "POST", destination: string, init: RequestInit, expectedStatus: number): Promise<Response> {
+    emitDiagnostic(logger, { event: "github_request", method, destination });
+    let response: Response;
+    try { response = await fetcher(destination, { ...init, method }); }
+    catch (error) {
+      emitDiagnostic(logger, { event: "github_exception", phase: "fetch", method, destination, ...safeException(error) });
+      throw error;
+    }
+    emitDiagnostic(logger, { event: "github_response", method, destination, status: response.status });
+    if (response.status !== expectedStatus) {
+      const message = await readGitHubErrorMessage(response);
+      emitDiagnostic(logger, { event: "github_error", method, destination, status: response.status, message });
+      throw new ApiError(502, "github_unavailable");
+    }
+    return response;
+  }
   try {
     // Fail closed: never write contact information into a public or internal repository.
-    const metadata = await fetcher(endpoint, { headers, signal: controller.signal, redirect: "error" });
-    if (metadata.status !== 200) throw new ApiError(502, "github_unavailable");
-    const info: unknown = await metadata.json();
+    const metadata = await githubRequest("GET", endpoint, { headers, signal: controller.signal, redirect: "error" }, 200);
+    let info: unknown;
+    try { info = await metadata.json(); }
+    catch (error) {
+      emitDiagnostic(logger, { event: "github_exception", phase: "response", method: "GET", destination: endpoint, ...safeException(error) });
+      throw error;
+    }
     if (typeof info !== "object" || !info || !("private" in info) || info.private !== true || !("visibility" in info) || info.visibility !== "private" || !("has_issues" in info) || info.has_issues !== true) throw new ApiError(503, "repository_unavailable");
-    const response = await fetcher(endpoint + "/issues", {
+    const response = await githubRequest("POST", endpoint + "/issues", {
       method: "POST", headers, signal: controller.signal, redirect: "error",
       body: JSON.stringify({ title: "[Interpretation] " + submission.interpretation.title, body })
-    });
-    if (response.status !== 201) throw new ApiError(502, "github_unavailable");
-    // Do not return or log GitHub response bodies, private URLs, contact details or tokens.
+    }, 201);
+    // Successful response bodies, private issue URLs, headers and submission data are never logged.
     await response.body?.cancel().catch(() => {});
   } catch (error) {
     if (error instanceof ApiError) throw error;
