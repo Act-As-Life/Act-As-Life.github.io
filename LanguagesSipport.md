@@ -121,3 +121,5 @@ Formuläret skiljer på gränssnittsspråk, manusets originalspråk och tolkning
 ## Turnstile
 
 Widgetens språk följer formulärets gränssnittsspråk, inte manusets eller tolkningens språk. Etiketter, statusmeddelanden, fel och knappen för en ny kontroll ligger under `form` i båda översättningsfilerna. Lägg till motsvarande texter och ett språk som Turnstile stöder när gränssnittet utökas. Se [Turnstile.md](Turnstile.md).
+
+Formulärets knapp heter **Skicka in tolkning** / **Submit interpretation**. Väntemeddelande, bekräftelse med `{submissionId}` och fel från transporten ligger under `form.messages`. Konfigurationsbesked och texten för lokalt integrationstest ligger direkt under `form`. API-fel översätts från fasta nycklar; råa serverfel visas inte.

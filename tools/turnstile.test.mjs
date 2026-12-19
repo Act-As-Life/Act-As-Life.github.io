@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createTurnstileChallenge } from "../src/assets/interpretations/turnstile.js";
-import { buildInterpretationData, previewInterpretationData } from "../src/assets/interpretations/data.js";
+import { buildInterpretationData } from "../src/assets/interpretations/data.js";
 import { turnstileConfig, PASS_SITE_KEY } from "./turnstile-config.mjs";
 
 function widget(overrides = {}) {
@@ -71,13 +71,11 @@ test("missing configuration and failed API loading cannot mint a token", async (
   assert.equal(failed.challenge.getToken(), "");
 });
 
-test("schemaVersion 1 carries a separate token but console preview never contains it", () => {
+test("schemaVersion 1 carries a separate token for the submission transport", () => {
   const script = { id: "aal-script-0001", originalLanguage: "en", interfaceLanguage: "sv" };
   const draft = { title: "A reading", videoUrl: "https://video.example.test/1", languageTags: "en", noDialogue: false, credits: [{ name: "Test", role: "actor", character: "A" }], description: "", email: "test@example.test", shareRecording: true, publishCredits: true };
   const payload = buildInterpretationData(draft, script, "private-turnstile-token");
   assert.equal(payload.schemaVersion, 1);
   assert.equal(payload.turnstileToken, "private-turnstile-token");
-  assert.equal(previewInterpretationData(payload).turnstileToken, "[REDACTED]");
-  assert.ok(!JSON.stringify(previewInterpretationData(payload)).includes("private-turnstile-token"));
   assert.throws(() => buildInterpretationData(draft, script, ""));
 });

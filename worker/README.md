@@ -2,7 +2,7 @@
 
 En fristående Cloudflare Worker i TypeScript. Den tar emot formulärets JSON med `schemaVersion: 1` och skapar ett issue för administrativ granskning i ett **privat** GitHub-repository.
 
-Formuläret är inte anslutet till Workern. Turnstile verifieras före alla GitHub-anrop; ingen databas eller automatisk publicering ingår. Workern används fortfarande endast lokalt och har inte driftsatts. Se [Turnstile.md](../Turnstile.md) för testnycklar, Site Key och produktionsförberedelser.
+Formuläret ansluter till den lokala Workern i utvecklingsläge. Produktionsinskickning är fortfarande spärrad utan en uttryckligt konfigurerad endpoint. [Lokalt integrationstest](../InterpretationForm.md#lokalt-integrationstest) beskriver båda terminalerna. Turnstile verifieras före alla GitHub-anrop; ingen databas eller automatisk publicering ingår. Workern används fortfarande endast lokalt och har inte driftsatts. Se [Turnstile.md](../Turnstile.md) för testnycklar, Site Key och produktionsförberedelser.
 
 ## Installera
 
@@ -68,11 +68,11 @@ npm run dev
 
 Det startar Wrangler lokalt på `http://127.0.0.1:8787`, endast på loopback-adressen. Ingen inloggning hos Cloudflare behövs för den lokala körningen. Stoppa med Ctrl+C.
 
-Konfigurationen har `workers_dev: false`, `preview_urls: false`, inga publika routes och ingen automatisk Worker-driftsättning. Det finns inget deploy-script. Publik drift och anslutning av formuläret kräver ett separat steg. Lokal körning använder det uttryckliga Turnstile-testläget med officiella testhemligheter.
+Konfigurationen har `workers_dev: false`, `preview_urls: false`, inga publika routes och ingen automatisk Worker-driftsättning. Det finns inget deploy-script. Publik drift och anslutning av en produktionsendpoint kräver ett separat steg. Lokal körning använder det uttryckliga Turnstile-testläget med officiella testhemligheter.
 
 ## Manuellt test
 
-`examples/submission.json` innehåller en komplett inskickning med tydliga testuppgifter och en reserverad exempeldomän. Filen innehåller även Cloudflares officiella dummy-token. Formulärets konsol maskerar token och kan därför inte användas direkt för ett API-anrop.
+`examples/submission.json` innehåller en komplett inskickning med tydliga testuppgifter och en reserverad exempeldomän. Filen innehåller även Cloudflares officiella dummy-token. Formuläret skickar sin token direkt till den konfigurerade endpointen och loggar inga formulärdata.
 
 Med en giltig token och ett korrekt konfigurerat privat repository skapar följande anrop **ett riktigt test-issue i GitHub**, även om Workern körs lokalt. Det är ingen simulering. Använd testuppgifter och ändra gärna testtiteln så att ärendet är lätt att känna igen.
 
@@ -219,6 +219,6 @@ Referens: [Cloudflare: redirect-hantering](https://developers.cloudflare.com/wor
 | `wrangler.jsonc` | Lokala inställningar och icke-hemliga variabler |
 | `.dev.vars.example` | Mall för lokal secret |
 
-Schema och funktionskoder behöver hållas i linje med frontend vid framtida ändringar. Workerns kod importerar inte filer från Eleventy-projektet. Ingen deploy-workflow har lagts till och formuläret är fortfarande frikopplat från Workern.
+Schema och funktionskoder behöver hållas i linje med frontend vid framtida ändringar. Workerns kod importerar inte filer från Eleventy-projektet. Ingen deploy-workflow har lagts till och formuläret ansluter endast lokalt om ingen produktionsendpoint har konfigurerats.
 
 Dokumentation: [Cloudflare Secrets](https://developers.cloudflare.com/workers/configuration/secrets/), [Wrangler-konfiguration](https://developers.cloudflare.com/workers/wrangler/configuration/), [GitHub: Create an issue](https://docs.github.com/en/rest/issues/issues#create-an-issue).

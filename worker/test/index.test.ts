@@ -561,3 +561,23 @@ test("even extended local GitHub exception diagnostics redact the ephemeral Turn
   assert.equal((await createWorker(fetcher, event => { logs.push(event); }).fetch(request(), { ...env, LOCAL_GITHUB_DIAGNOSTICS: "true" })).status, 502);
   assertPrivateValuesAbsent(logs);
 });
+
+
+test("configured local frontend origins pass preflight and can submit after Turnstile verification", async () => {
+  const configText = await import("node:fs/promises").then(fs => fs.readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+  const allowedOrigins = configText.match(/"ALLOWED_ORIGINS":\s*"([^"]+)"/)?.[1];
+  assert.ok(allowedOrigins);
+  for (const origin of ["http://localhost:8080", "http://127.0.0.1:8080"]) {
+    const { worker, calls } = github();
+    const config = { ...env, ALLOWED_ORIGINS: allowedOrigins };
+    const preflight = await worker.fetch(new Request(endpoint, { method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" } }), config);
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), origin);
+    assert.equal(calls.length, 0);
+    const response = await worker.fetch(request(fixture, { Origin: origin }), config);
+    assert.equal(response.status, 201);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
+    assert.ok((await response.json()).submissionId);
+    assert.equal(calls.length, 2);
+  }
+});

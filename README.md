@@ -20,7 +20,7 @@ npm run build  # generates _site/
 npm run check  # builds, then checks local links, anchors and essential output
 ```
 
-Only Eleventy is a direct dependency. A small client-side script chooses the interface language at the root and saves explicit language choices. The interpretation form also uses JavaScript for client validation and a console-only JSON preview; it sends no data. There is no database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
+Only Eleventy is a direct dependency. A small client-side script chooses the interface language at the root and saves explicit language choices. The interpretation form uses JavaScript for validation, Turnstile and submission to a build-configured Worker endpoint. Local development defaults to the local Worker; production submission stays disabled until an endpoint is configured. Form data is never logged to the console. There is no database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
 
 ## Information architecture
 
@@ -101,7 +101,7 @@ Every script needs a unique permanent ID (lowercase letters, digits and hyphens;
 
 ## Interpretation form
 
-Each script page links to a Swedish or English form with the script preselected. This frontend prototype validates the fields and writes structured JSON to the browser console; it does not submit or store anything. See [InterpretationForm.md](InterpretationForm.md) for the data format, design decisions, file responsibilities and local test steps.
+Each script page links to a Swedish or English form with the script preselected. In local development the form validates and POSTs to the local Worker for private review. It shows a submission ID only after HTTP 201. Production remains disabled without a configured API endpoint. See [InterpretationForm.md](InterpretationForm.md) for the data format, design decisions, file responsibilities and local test steps.
 
 ## Add a recorded interpretation administratively
 
@@ -145,7 +145,7 @@ For a different domain, update `src/_data/site.json` and the Pages domain settin
 - Semantic landmarks, a skip link, visible keyboard focus, responsive layouts, language markup and reduced-motion support are included. Check the experience with real users and assistive technology as content grows; this is not a formal accessibility certification.
 - Titles, descriptions, canonical URLs, Open Graph metadata, `robots.txt` and a sitemap support indexing. Example content is labelled visibly rather than presented as a real collection.
 - Interpretations live with their script. A separate data store would add complexity without a present need. Filtering, accounts, search, ratings and video embeds are deferred.
-- Script contributions use GitHub issues or pull requests and editorial review. Recorded interpretations have a frontend form prototype with no submission transport or automatic publishing.
+- Script contributions use GitHub issues or pull requests and editorial review. Recorded interpretations can be submitted through the form to a configured Worker endpoint for private editorial review. Nothing is published automatically.
 - Original brief: the local project folder was empty and the remote repository did not yet exist. The repository was then created and cloned at the owner's request.
 
 ## Licences
@@ -164,4 +164,4 @@ The sample is an AI-generated demonstration offered under CC BY 4.0 to the exten
 
 ## Turnstile
 
-The interpretation form uses Cloudflare Turnstile but remains disconnected from any production submission endpoint. Local development uses official test keys. Set the public `TURNSTILE_SITE_KEY` repository variable before publishing a production build; without it the form cannot pass its security check. The Worker requires its own `TURNSTILE_SECRET_KEY` secret and verifies the hostname before contacting GitHub. See [Turnstile.md](Turnstile.md) for local tests, configuration and limitations. No Worker deployment is included.
+The interpretation form uses Cloudflare Turnstile and connects to the local Worker during development. Production submission remains disabled unless `INTERPRETATION_API_ENDPOINT` is configured at build time (or as the GitHub repository variable of the same name). Local development uses official test keys. Set the public `TURNSTILE_SITE_KEY` repository variable before publishing a production build; without it the form cannot pass its security check. The Worker requires its own `TURNSTILE_SECRET_KEY` secret and verifies the hostname before contacting GitHub. See [Turnstile.md](Turnstile.md) for local tests, configuration and limitations. No Worker deployment is included. For the two-terminal local integration test, see [InterpretationForm.md](InterpretationForm.md#lokalt-integrationstest).

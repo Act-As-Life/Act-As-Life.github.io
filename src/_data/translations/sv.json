@@ -203,7 +203,6 @@
     "first": "Dela din",
     "second": "tolkning",
     "intro": "Lägg till en länk till inspelningen och berätta vilka som var med.",
-    "preview": "Formuläret är ännu inte anslutet till mottagningen och skickar inga bidrag. Kontrollerade uppgifter visas bara i utvecklarkonsolen, med säkerhetstoken maskerad.",
     "noScript": "JavaScript behövs för att kontrollera formuläret och lägga till medverkande. Inga uppgifter kan skickas från den här sidan.",
     "selectedScript": "Manus",
     "originalLanguage": "Manusets originalspråk",
@@ -231,7 +230,7 @@
     "emailHint": "För kontakt vid granskning. Adressen ska inte publiceras.",
     "sharingRights": "Jag har rätt att dela den här inspelningen.",
     "creditPermission": "Jag har tillstånd att publicera namnen och uppgifterna om medverkande som jag anger här.",
-    "check": "Kontrollera uppgifterna",
+    "check": "Skicka in tolkning",
     "roles": {
       "actor": "Skådespelare",
       "director": "Regissör",
@@ -252,7 +251,7 @@
       "creditAdded": "En ny rad för medverkan har lagts till.",
       "creditRemoved": "Raden för medverkan har tagits bort.",
       "errorTitle": "Kontrollera de här uppgifterna",
-      "success": "Uppgifterna är kontrollerade lokalt. Inget bidrag har skickats. JSON-data visas i utvecklarkonsolen med säkerhetstoken maskerad.",
+      "success": "Tack! Din tolkning har skickats in för granskning. Inskicknings-ID: {submissionId}.",
       "errors": {
         "script": "Uppgifterna om manuset saknas eller är felaktiga. Öppna formuläret igen från manussidan.",
         "title": "Ange en titel.",
@@ -278,10 +277,24 @@
         "expired": "Kontrollen har gått ut. Gör om den för att försöka igen.",
         "failed": "Kontrollen misslyckades eller kunde inte laddas. Försök igen.",
         "unconfigured": "Säkerhetskontrollen är inte konfigurerad. Inga bidrag kan skickas."
+      },
+      "sending": "Skickar in tolkningen…",
+      "submissionErrors": {
+        "notConfigured": "Mottagningen är inte konfigurerad. Inga uppgifter har skickats.",
+        "validation": "Mottagningen kunde inte godkänna uppgifterna. Kontrollera formuläret och gör om säkerhetskontrollen före nästa försök.",
+        "tooLarge": "Uppgifterna tar för stor plats. Korta beskrivningen eller minska antalet medverkansrader och gör om säkerhetskontrollen.",
+        "turnstile": "Säkerhetskontrollen kunde inte godkännas. Gör om den och försök igen.",
+        "origin": "Mottagningen tillåter inte anrop från den här webbplatsadressen. Kontrollera den lokala adressen och Workerns CORS-inställningar.",
+        "unavailable": "Mottagningen är inte tillgänglig just nu. Dina uppgifter finns kvar. Försök senare med en ny säkerhetskontroll.",
+        "verificationUnavailable": "Säkerhetskontrollen kunde inte verifieras just nu. Inget har skickats vidare till granskning. Gör om kontrollen innan du försöker igen.",
+        "unconfirmed": "Vi kunde inte bekräfta inskickningen. Bidraget kan ändå ha tagits emot. Dina uppgifter finns kvar. Kontrollera om ett ärende skapats innan du försöker igen, och gör då en ny säkerhetskontroll."
       }
     },
     "turnstileLabel": "Säkerhetskontroll",
-    "turnstileHint": "Kontrollen görs med Cloudflare Turnstile. Dina formuläruppgifter skickas inte i det här testläget.",
-    "turnstileRetry": "Gör om kontrollen"
+    "turnstileHint": "Kontrollen görs med Cloudflare Turnstile. Gör om den inför ett nytt inskickningsförsök.",
+    "turnstileRetry": "Gör om kontrollen",
+    "unconfigured": "Formuläret är ännu inte öppet för inskickning. Mottagningen behöver konfigureras först.",
+    "localNotice": "Lokalt integrationstest. Inskickningar kan skapa riktiga granskningsärenden i vårt privata repository. Använd testuppgifter.",
+    "connected": "Ditt bidrag skickas för granskning. Ingenting publiceras automatiskt."
   }
 }

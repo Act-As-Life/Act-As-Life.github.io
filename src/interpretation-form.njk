@@ -12,9 +12,9 @@ permalink: "/{{ edition.locale }}/scripts/{{ edition.script.fileSlug }}/share/"
 {% set scriptRoute = 'scripts/' + edition.script.fileSlug + '/' %}
 <header class="page-heading"><p class="eyebrow">{{ t.form.eyebrow }}</p><h1>{{ t.form.first }}<br><em>{{ t.form.second }}</em></h1><p>{{ t.form.intro }}</p></header>
 <div class="interpretation-form-wrap">
-  <aside class="notice" id="form-preview-notice">{{ t.form.preview }}</aside>
+  <aside class="notice" id="form-submission-notice">{% if not submission.endpoint %}{{ t.form.unconfigured }}{% elif submission.local %}{{ t.form.localNotice }}{% else %}{{ t.form.connected }}{% endif %}</aside>
   <noscript><p class="notice">{{ t.form.noScript }}</p></noscript>
-  <form id="interpretation-form" class="interpretation-form" novalidate aria-describedby="form-preview-notice" data-script-id="{{ work.id }}" data-script-language="{{ work.scriptLanguage }}" data-interface-language="{{ locale }}" data-turnstile-site-key="{{ turnstile.siteKey }}">
+  <form id="interpretation-form" class="interpretation-form" novalidate aria-describedby="form-submission-notice" data-script-id="{{ work.id }}" data-script-language="{{ work.scriptLanguage }}" data-interface-language="{{ locale }}" data-turnstile-site-key="{{ turnstile.siteKey }}" data-submission-endpoint="{{ submission.endpoint }}">
     <div id="form-context" class="form-context" tabindex="-1" aria-describedby="form-context-error">
       <p><strong>{{ t.form.selectedScript }}:</strong> <a href="{{ scriptRoute | localizedUrl(locale) }}" lang="{{ work.scriptLanguage }}">{{ work.title }}</a><br>{{ t.form.originalLanguage }}: {{ work.scriptLanguage | languageName(locale, work.languageName) }}</p>
       <p class="field-error" id="form-context-error" data-field-error hidden></p>
@@ -43,7 +43,7 @@ permalink: "/{{ edition.locale }}/scripts/{{ edition.script.fileSlug }}/share/"
       <button class="button" type="submit">{{ t.form.check }}</button>
     </fieldset>
   </form>
-  <p class="notice form-feedback" data-form-feedback role="status" aria-live="polite" hidden></p>
+  <p class="notice form-feedback" data-form-feedback tabindex="-1" role="status" aria-live="polite" hidden></p>
   <p class="closing-note"><a href="{{ scriptRoute | localizedUrl(locale) }}">{{ t.form.back }} ↗</a></p>
 </div>
 <template id="credit-template">

@@ -1,5 +1,4 @@
-import { validateInterpretation } from "./validation.js";
-import { buildInterpretationData, previewInterpretationData } from "./data.js";
+import { createSubmissionController } from "./submission-controller.js";
 import { createTurnstileChallenge } from "./turnstile.js";
 
 const form = document.querySelector("#interpretation-form");
@@ -15,6 +14,9 @@ if (form) {
   const languages = form.querySelector("#interpretation-languages");
   const noDialogue = form.querySelector("#no-dialogue");
   const script = { id: form.dataset.scriptId, originalLanguage: form.dataset.scriptLanguage, interfaceLanguage: form.dataset.interfaceLanguage };
+  const endpoint = form.dataset.submissionEndpoint;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const submitLabel = submitButton.textContent;
   let sequence = 0;
   const retryChallenge = form.querySelector("[data-turnstile-retry]");
   const challengeStatus = form.querySelector("[data-turnstile-status]");
@@ -24,7 +26,6 @@ if (form) {
     onState(state) {
       challengeStatus.textContent = text.turnstile[state];
       retryChallenge.hidden = !["expired", "failed"].includes(state);
-      if (["expired", "failed"].includes(state)) clearFeedback();
     }
   });
   retryChallenge.addEventListener("click", () => { clearFeedback(); challenge.reset(); });
@@ -113,24 +114,38 @@ if (form) {
     };
   }
 
-  // Install prevention before enabling fields: this prototype never performs a native submission.
+  function showFeedback(message) {
+    feedback.textContent = message;
+    feedback.hidden = false;
+    feedback.focus();
+  }
+  const submission = createSubmissionController({
+    endpoint, script, challenge, readDraft,
+    onValidation(errors) { if (errors.length) showErrors(errors); else clearErrors(); },
+    onPending(pending) {
+      fields.disabled = pending || !endpoint;
+      form.setAttribute("aria-busy", String(pending));
+      submitButton.textContent = pending ? text.sending : submitLabel;
+      if (pending) showFeedback(text.sending);
+    },
+    onSuccess(submissionId) {
+      form.reset();
+      languages.disabled = false;
+      languages.required = true;
+      rows.replaceChildren(); sequence = 0;
+      addCredit(false);
+      creditStatus.textContent = "";
+      clearErrors();
+      showFeedback(text.success.replace("{submissionId}", submissionId));
+    },
+    onError(key) { showFeedback(text.submissionErrors[key]); }
+  });
+  // Prevent native submissions before enabling the form, including repeated submit events.
   form.addEventListener("submit", event => {
     event.preventDefault();
+    if (submission.pending) return;
     clearFeedback();
-    const draft = readDraft();
-    const errors = validateInterpretation(draft, script);
-    if (!challenge.getToken()) errors.push({ field: "turnstile-check", key: "turnstile" });
-    if (errors.length) { showErrors(errors); return; }
-    clearErrors();
-    const token = challenge.takeToken();
-    if (!token) { showErrors([{ field: "turnstile-check", key: "turnstile" }]); return; }
-    try {
-      const payload = buildInterpretationData(draft, script, token);
-      // Preview only: no Worker URL, fetch or production submission is configured.
-      console.log(JSON.stringify(previewInterpretationData(payload), null, 2));
-      feedback.textContent = text.success;
-      feedback.hidden = false;
-    } finally { challenge.reset(); }
+    void submission.submit();
   });
   noDialogue.addEventListener("change", () => {
     languages.disabled = noDialogue.checked;
@@ -141,5 +156,5 @@ if (form) {
   form.addEventListener("input", clearFeedback);
   form.addEventListener("change", clearFeedback);
   addCredit(false);
-  fields.disabled = false;
+  fields.disabled = !endpoint;
 }

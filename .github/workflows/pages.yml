@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run check
         env:
+          INTERPRETATION_API_ENDPOINT: ${{ vars.INTERPRETATION_API_ENDPOINT }}
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

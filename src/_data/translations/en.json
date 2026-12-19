@@ -204,7 +204,6 @@
     "first": "Share your",
     "second": "interpretation",
     "intro": "Add a link to your recording and tell us who took part.",
-    "preview": "This form is not yet connected to the submission service and sends no contributions. Checked details appear only in the developer console, with the security token masked.",
     "noScript": "JavaScript is needed to check this form and add credits. No details can be sent from this page.",
     "selectedScript": "Script",
     "originalLanguage": "Script’s original language",
@@ -232,7 +231,7 @@
     "emailHint": "For contact during review. This address must not be published.",
     "sharingRights": "I have the right to share this recording.",
     "creditPermission": "I have permission to publish the names and credit details entered here.",
-    "check": "Check details",
+    "check": "Submit interpretation",
     "roles": {
       "actor": "Actor",
       "director": "Director",
@@ -253,7 +252,7 @@
       "creditAdded": "A new credit has been added.",
       "creditRemoved": "The credit has been removed.",
       "errorTitle": "Check these details",
-      "success": "The details have been checked locally. No contribution has been sent. JSON data is in the developer console with the security token masked.",
+      "success": "Thank you! Your interpretation has been submitted for review. Submission ID: {submissionId}.",
       "errors": {
         "script": "The script information is missing or invalid. Open the form again from the script page.",
         "title": "Enter a title.",
@@ -279,10 +278,24 @@
         "expired": "The check has expired. Complete it again before retrying.",
         "failed": "The check failed or could not load. Please try again.",
         "unconfigured": "The security check is not configured. Contributions cannot be submitted."
+      },
+      "sending": "Submitting interpretation…",
+      "submissionErrors": {
+        "notConfigured": "The receiving endpoint is not configured. Nothing has been sent.",
+        "validation": "The receiving service could not accept the details. Check the form and complete a fresh security check before trying again.",
+        "tooLarge": "The submission is too large. Shorten the description or reduce the number of credits, then complete a fresh security check.",
+        "turnstile": "The security check was not accepted. Complete a fresh check and try again.",
+        "origin": "The receiving service does not allow requests from this website address. Check the local address and the Worker CORS settings.",
+        "unavailable": "The receiving service is unavailable right now. Your details are still here. Try later with a fresh security check.",
+        "verificationUnavailable": "The security check could not be verified right now. Nothing has been forwarded for review. Complete a fresh check before trying again.",
+        "unconfirmed": "We could not confirm the submission. It may still have been received. Your details are still here. Check whether a review issue was created before trying again, and complete a fresh security check if you do."
       }
     },
     "turnstileLabel": "Security check",
-    "turnstileHint": "This check uses Cloudflare Turnstile. Your form details are not submitted in this preview.",
-    "turnstileRetry": "Try the check again"
+    "turnstileHint": "This check uses Cloudflare Turnstile. Complete a fresh check before trying another submission.",
+    "turnstileRetry": "Try the check again",
+    "unconfigured": "The form is not open for submissions yet. The receiving endpoint needs to be configured first.",
+    "localNotice": "Local integration test. Submissions can create real review issues in our private repository. Please use test details.",
+    "connected": "Your contribution will be sent for review. Nothing is published automatically."
   }
 }

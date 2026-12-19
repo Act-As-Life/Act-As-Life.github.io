@@ -1,6 +1,6 @@
 import { canonicalLanguageTag, parseLanguageTags } from "./languages.js";
 
-// Pure adapter: call only after validation. A future transport can consume this object.
+// Pure adapter: call only after validation. Transport consumes the returned object without logging it.
 export function buildInterpretationData(draft, script, turnstileToken) {
   if (typeof turnstileToken !== "string" || !turnstileToken || turnstileToken.length > 2048) throw new Error("Turnstile verification is required");
   return {
@@ -23,10 +23,4 @@ export function buildInterpretationData(draft, script, turnstileToken) {
     privateContact: { email: draft.email.trim() },
     consent: { shareRecording: draft.shareRecording, publishCredits: draft.publishCredits }
   };
-}
-
-// The real token must never reach console output, logs or persistent preview data.
-export function previewInterpretationData(payload) {
-  const { turnstileToken, ...data } = payload;
-  return { ...data, turnstileToken: "[REDACTED]" };
 }
