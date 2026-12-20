@@ -17,7 +17,10 @@ downloads:
     url: /downloads/the-chair-between-us.pdf
   - label: Download editable Markdown
     url: /downloads/the-chair-between-us.md
-interpretations: []
+interpretations: 
+  - id: aal-interpretation-61fa7868-19aa-4a50-a8e8-d4c0384d9199
+    url: https://www.youtube.com/watch?v=1kCxSac5W8o
+    description: "Också test"
 ---
 ## The Chair Between Us
 
