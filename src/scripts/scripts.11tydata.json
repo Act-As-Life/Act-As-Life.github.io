@@ -1,5 +1,5 @@
 {
-  "layout": "script.njk",
+  "layout": false,
   "pageKey": "script",
-  "permalink": "/scripts/{{ page.fileSlug }}/"
+  "permalink": false
 }

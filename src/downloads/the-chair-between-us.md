@@ -54,4 +54,4 @@
 
 The Chair Between Us — Act As Life (AI-generated demonstration). CC BY 4.0, to the extent copyright applies.
 https://creativecommons.org/licenses/by/4.0/
-https://act-as-life.github.io/scripts/the-chair-between-us/
+https://actaslife.org/en/scripts/the-chair-between-us/

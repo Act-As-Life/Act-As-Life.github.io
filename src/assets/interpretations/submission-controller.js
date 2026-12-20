@@ -19,9 +19,9 @@ export function createSubmissionController({ endpoint, script, challenge, readDr
       if (!token) { onValidation([{ field: "turnstile-check", key: "turnstile" }]); return; }
       pending = true;
       onPending(true);
-      let submissionId;
+      let interpretationId;
       try {
-        submissionId = await send(endpoint, buildInterpretationData(draft, script, token));
+        interpretationId = await send(endpoint, buildInterpretationData(draft, script, token));
       } catch (error) {
         onError(error instanceof SubmissionError ? error.key : "unconfirmed");
       } finally {
@@ -29,7 +29,7 @@ export function createSubmissionController({ endpoint, script, challenge, readDr
         pending = false;
         onPending(false);
       }
-      if (submissionId) onSuccess(submissionId);
+      if (interpretationId) onSuccess(interpretationId);
     }
   };
 }

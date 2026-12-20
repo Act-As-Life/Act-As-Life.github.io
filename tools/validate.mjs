@@ -1,3 +1,4 @@
+import { validateInterpretations } from "./public-data.mjs";
 import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
@@ -25,16 +26,5 @@ export function validateScript(data) {
     if (file.url.endsWith(".pdf")) hasPdf = true;
   }
   if (!hasPdf) fail("Include a PDF download");
-  if (data.interpretations !== undefined && !Array.isArray(data.interpretations)) fail("interpretations must be a list");
-  for (const item of data.interpretations || []) {
-    if (!item.title || !item.description) fail("Interpretations need a title and description");
-    if (!Array.isArray(item.credits) || !item.credits.length || item.credits.some(person => !person.name || !person.role)) fail("Interpretations need credits with names and roles");
-    if (item.example) {
-      if (!data.example || item.url || item.published) fail("Placeholder interpretations belong only on example scripts and cannot have a video URL or date");
-    } else {
-      if (!https(item.url)) fail("Real interpretations need an HTTPS video URL");
-      const date = item.published instanceof Date ? item.published.toISOString().slice(0, 10) : String(item.published);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) fail("Use a valid YYYY-MM-DD publication date");
-    }
-  }
+  validateInterpretations(data);
 }

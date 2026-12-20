@@ -38,8 +38,8 @@ test("invalid saved choice and blocked storage fall back to browser preference",
   assert.equal(visit({ preferred: ["sv"], saved: "invalid" }).redirect, "/sv/");
   assert.equal(visit({ preferred: ["sv"], blocked: true }).redirect, "/sv/");
 });
-test("direct language links and old public links never auto-redirect", () => {
-  for (const path of ["/en/", "/sv/", "/sv/scripts/a-scene/", "/scripts/a-scene/", "/404.html"]) assert.equal(visit({ path, preferred: ["sv"], saved: "en" }).redirect, undefined);
+test("direct language links never auto-redirect", () => {
+  for (const path of ["/en/", "/sv/", "/sv/scripts/a-scene/", "/en/scripts/a-scene/", "/sv/404.html", "/en/404.html"]) assert.equal(visit({ path, preferred: ["sv"], saved: "en" }).redirect, undefined);
 });
 test("automatic choice is not saved as an explicit preference", () => {
   assert.equal(visit({ preferred: ["sv"] }).storage.size, 0);

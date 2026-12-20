@@ -14,47 +14,20 @@ permalink: "/{{ edition.locale }}/scripts/{{ edition.script.fileSlug }}/share/"
 <div class="interpretation-form-wrap">
   <aside class="notice" id="form-submission-notice">{% if not submission.endpoint %}{{ t.form.unconfigured }}{% elif submission.local %}{{ t.form.localNotice }}{% else %}{{ t.form.connected }}{% endif %}</aside>
   <noscript><p class="notice">{{ t.form.noScript }}</p></noscript>
-  <form id="interpretation-form" class="interpretation-form" novalidate aria-describedby="form-submission-notice" data-script-id="{{ work.id }}" data-script-language="{{ work.scriptLanguage }}" data-interface-language="{{ locale }}" data-turnstile-site-key="{{ turnstile.siteKey }}" data-submission-endpoint="{{ submission.endpoint }}">
-    <div id="form-context" class="form-context" tabindex="-1" aria-describedby="form-context-error">
-      <p><strong>{{ t.form.selectedScript }}:</strong> <a href="{{ scriptRoute | localizedUrl(locale) }}" lang="{{ work.scriptLanguage }}">{{ work.title }}</a><br>{{ t.form.originalLanguage }}: {{ work.scriptLanguage | languageName(locale, work.languageName) }}</p>
-      <p class="field-error" id="form-context-error" data-field-error hidden></p>
-    </div>
+  <form id="interpretation-form" class="interpretation-form" novalidate aria-describedby="form-submission-notice" data-script-id="{{ work.id }}" data-interface-language="{{ locale }}" data-turnstile-site-key="{{ turnstile.siteKey }}" data-submission-endpoint="{{ submission.endpoint }}">
+    <div id="form-context" class="form-context" tabindex="-1" aria-describedby="form-context-error"><p><strong>{{ t.form.selectedScript }}:</strong> <a href="{{ scriptRoute | localizedUrl(locale) }}" lang="{{ work.scriptLanguage }}">{{ work.title }}</a></p><p class="field-error" id="form-context-error" data-field-error hidden></p></div>
     <div class="error-summary" data-error-summary tabindex="-1" role="alert" hidden><h2>{{ t.form.messages.errorTitle }}</h2><ul></ul></div>
-    <p class="small">{{ t.form.required }}</p>
     <fieldset class="form-fields" data-form-fields disabled>
       <legend class="visually-hidden">{{ t.form.fields }}</legend>
       <input type="hidden" name="scriptId" value="{{ work.id }}">
-      <div class="form-field"><label for="recording-url">{{ t.form.video }} *</label><input id="recording-url" name="videoUrl" type="url" inputmode="url" autocomplete="url" required maxlength="{{ formLimits.videoUrl }}" aria-describedby="recording-url-hint recording-url-error"><p id="recording-url-hint" class="form-hint">{{ t.form.videoHint }}</p><p id="recording-url-error" class="field-error" data-field-error hidden></p></div>
-      <div class="form-field"><label for="interpretation-title">{{ t.form.title }} *</label><input id="interpretation-title" name="title" type="text" value="{{ work.title }}" required maxlength="{{ formLimits.title }}" aria-describedby="interpretation-title-error"><p id="interpretation-title-error" class="field-error" data-field-error hidden></p></div>
-      <div class="form-field"><label for="interpretation-languages">{{ t.form.languages }} *</label><input id="interpretation-languages" name="languageTags" type="text" value="{{ work.scriptLanguage }}" spellcheck="false" autocapitalize="none" required maxlength="{{ formLimits.languages }}" aria-describedby="interpretation-languages-hint interpretation-languages-error"><p id="interpretation-languages-hint" class="form-hint">{{ t.form.languageHint }}</p><label class="checkbox-label" for="no-dialogue"><input id="no-dialogue" name="noDialogue" type="checkbox">{{ t.form.noDialogue }}</label><p id="interpretation-languages-error" class="field-error" data-field-error hidden></p></div>
-      <fieldset id="credits" class="credits-group" tabindex="-1" aria-describedby="credits-hint credits-error"><legend>{{ t.form.credits }} *</legend><p id="credits-hint" class="form-hint">{{ t.form.creditsHint }}</p><div data-credit-rows></div><p id="credits-error" class="field-error" data-field-error hidden></p><button class="button button-secondary" type="button" data-add-credit>{{ t.form.addCredit }}</button><p class="form-hint" role="status" aria-live="polite" data-credit-status></p></fieldset>
-      <div class="form-field"><label for="interpretation-description">{{ t.form.description }} <span class="optional">({{ t.form.optional }})</span></label><textarea id="interpretation-description" name="description" rows="5" maxlength="{{ formLimits.description }}" aria-describedby="interpretation-description-error"></textarea><p id="interpretation-description-error" class="field-error" data-field-error hidden></p></div>
-      <div class="form-field"><label for="contact-email">{{ t.form.email }} *</label><input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="{{ formLimits.email }}" aria-describedby="contact-email-hint contact-email-error"><p id="contact-email-hint" class="form-hint">{{ t.form.emailHint }}</p><p id="contact-email-error" class="field-error" data-field-error hidden></p></div>
-      <div class="form-field"><label class="checkbox-label" for="sharing-rights"><input id="sharing-rights" name="shareRecording" type="checkbox" required aria-describedby="sharing-rights-error">{{ t.form.sharingRights }} *</label><p id="sharing-rights-error" class="field-error" data-field-error hidden></p></div>
-      <div class="form-field"><label class="checkbox-label" for="credit-permission"><input id="credit-permission" name="publishCredits" type="checkbox" required aria-describedby="credit-permission-error">{{ t.form.creditPermission }} *</label><p id="credit-permission-error" class="field-error" data-field-error hidden></p></div>
-      <fieldset id="turnstile-check" class="credits-group" tabindex="-1" aria-describedby="turnstile-hint turnstile-status turnstile-check-error">
-        <legend>{{ t.form.turnstileLabel }} *</legend>
-        <p id="turnstile-hint" class="form-hint">{{ t.form.turnstileHint }}</p>
-        <div data-turnstile-widget></div>
-        <p id="turnstile-status" class="form-hint" role="status" aria-live="polite" data-turnstile-status></p>
-        <p id="turnstile-check-error" class="field-error" data-field-error hidden></p>
-        <button class="button button-secondary" type="button" data-turnstile-retry hidden>{{ t.form.turnstileRetry }}</button>
-      </fieldset>
+      <div class="form-field"><label for="recording-url">{{ t.form.video }} *</label><input id="recording-url" name="url" type="url" inputmode="url" autocomplete="url" required maxlength="{{ formLimits.url }}" aria-describedby="recording-url-hint recording-url-error"><p id="recording-url-hint" class="form-hint">{{ t.form.videoHint }}</p><p id="recording-url-error" class="field-error" data-field-error hidden></p></div>
+      <div class="form-field"><label for="interpretation-description">{{ t.form.description }}</label><textarea id="interpretation-description" name="description" rows="4" maxlength="{{ formLimits.description }}" aria-describedby="interpretation-description-hint interpretation-description-error"></textarea><p id="interpretation-description-hint" class="form-hint">{{ t.form.descriptionHint }}</p><p id="interpretation-description-error" class="field-error" data-field-error hidden></p></div>
+      <fieldset id="turnstile-check" class="challenge-group" tabindex="-1" aria-describedby="turnstile-hint turnstile-status turnstile-check-error"><legend>{{ t.form.turnstileLabel }}</legend><p id="turnstile-hint" class="form-hint">{{ t.form.turnstileHint }}</p><div data-turnstile-widget></div><p id="turnstile-status" class="form-hint" role="status" aria-live="polite" data-turnstile-status></p><p id="turnstile-check-error" class="field-error" data-field-error hidden></p><button class="button button-secondary" type="button" data-turnstile-retry hidden>{{ t.form.turnstileRetry }}</button></fieldset>
       <button class="button" type="submit">{{ t.form.check }}</button>
     </fieldset>
   </form>
   <p class="notice form-feedback" data-form-feedback tabindex="-1" role="status" aria-live="polite" hidden></p>
   <p class="closing-note"><a href="{{ scriptRoute | localizedUrl(locale) }}">{{ t.form.back }} ↗</a></p>
 </div>
-<template id="credit-template">
-  <fieldset class="credit-row" data-credit-row>
-    <legend></legend>
-    <div class="form-field"><label data-label-for="name">{{ t.form.name }} *</label><input data-credit-field="name" type="text" autocomplete="off" required maxlength="{{ formLimits.name }}"><p class="field-error" data-field-error data-error-for="name" hidden></p></div>
-    <div class="form-field"><label data-label-for="role">{{ t.form.role }} *</label><select data-credit-field="role" required><option value="">{{ t.form.chooseRole }}</option>{% for code in productionRoles %}<option value="{{ code }}">{{ t.form.roles[code] }}</option>{% endfor %}</select><p class="field-error" data-field-error data-error-for="role" hidden></p></div>
-    <div class="form-field" data-conditional hidden><label data-label-for="character">{{ t.form.character }} <span class="optional">({{ t.form.optional }})</span></label><input data-credit-field="character" type="text" maxlength="{{ formLimits.character }}" disabled><p class="field-error" data-field-error data-error-for="character" hidden></p></div>
-    <div class="form-field" data-conditional hidden><label data-label-for="roleDetails">{{ t.form.roleDetails }} *</label><input data-credit-field="roleDetails" type="text" maxlength="{{ formLimits.roleDetails }}" disabled><p class="field-error" data-field-error data-error-for="roleDetails" hidden></p></div>
-    <button class="text-button" type="button" data-remove-credit>{{ t.form.removeCredit }}</button>
-  </fieldset>
-</template>
 <script type="application/json" id="interpretation-messages">{{ t.form.messages | jsonForScript | safe }}</script>
 <script type="module" src="/assets/interpretations/form.js"></script>

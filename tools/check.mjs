@@ -16,6 +16,7 @@ const html = files.filter(path => path.endsWith(".html"));
 for (const path of html) {
   const text = await readFile(path, "utf8");
   const url = "/" + relative(root, path).split(sep).join("/").replace(/index\.html$/, "");
+  assert.ok(url === "/" || url === "/404.html" || languages.some(({ code }) => url.startsWith("/" + code + "/")), "Content page missing language prefix: " + url);
   const language = languages.find(({ code }) => url.startsWith("/" + code + "/"))?.code || "en";
   const suffix = languages.some(({ code }) => url.startsWith("/" + code + "/")) ? url.slice(language.length + 2) : url.slice(1);
   assert.ok(text.includes('<html lang="' + language + '">'), path + ": incorrect interface language");
@@ -36,7 +37,7 @@ for (const path of html) {
 }
 for (const file of (await readdir("src/scripts")).filter(name => name.endsWith(".md"))) {
   const slug = file.slice(0, -3);
-  const original = await readFile(resolve(root, "scripts", slug, "index.html"), "utf8");
+  const original = await readFile(resolve(root, "en", "scripts", slug, "index.html"), "utf8");
   const body = text => text.match(/<article class="script-text" lang="([^"]+)">([\s\S]*?)<\/article>/)?.slice(1);
   assert.ok(body(original), "Missing original script body: " + slug);
   for (const { code } of languages) {
@@ -46,20 +47,23 @@ for (const file of (await readdir("src/scripts")).filter(name => name.endsWith("
 }
 const sample = await readFile(resolve(root, "en/scripts/the-chair-between-us/index.html"), "utf8");
 assert.match(sample, /Example script/);
-assert.match(sample, /Example entry/);
-assert.ok(!/<a\b[^>]*>Watch recording\b/.test(sample), "Placeholder must not produce a video link");
+assert.ok(!sample.includes('class="interpretation-card"'), "No invented recording entries");
+
 const pdf = await readFile(resolve(root, "downloads/the-chair-between-us.pdf"));
 assert.ok(pdf.subarray(0, 5).toString() === "%PDF-", "Download must be a PDF");
 const sitemap = await readFile(resolve(root, "sitemap.xml"), "utf8");
 for (const { code } of languages) assert.ok(sitemap.includes(site.url + "/" + code + "/scripts/the-chair-between-us/"), "Missing localized script in sitemap");
-console.log("Checked " + html.length + " HTML pages: language metadata, links, legacy URLs, unchanged script bodies and downloads.");
+console.log("Checked " + html.length + " HTML pages: language metadata, links, language-prefixed routes, unchanged script bodies and downloads.");
 
 for (const { code } of languages) {
   const form = await readFile(resolve(root, code, "scripts/the-chair-between-us/share/index.html"), "utf8");
   assert.ok(form.includes('data-turnstile-site-key="' + turnstileConfig().siteKey + '"'), "Configured Turnstile key missing from generated HTML");
   assert.ok(form.includes('data-submission-endpoint="' + submissionConfig().endpoint + '"'), "Configured submission endpoint missing from HTML");
   assert.ok(form.includes('data-script-id="aal-script-0001"'), "Form must retain the permanent script ID");
-  assert.ok(form.includes('data-script-language="en"'), "Form must retain the original script language");
+  assert.ok(!form.includes('type="email"') && !form.includes('type="checkbox"') && !form.includes("data-credit-rows"), "Form must not collect contact or structured personal details");
+  assert.ok(!/id="(?:interpretation-title|interpretation-languages|contact-email|credits)"/.test(form), "Obsolete structured fields must not return");
+  assert.ok(form.includes('maxlength="1000"'), "Optional text limit missing");
+  assert.ok(form.includes('mailto:' + site.contactEmail), "Public contact address missing");
   assert.ok(form.includes('type="module" src="/assets/interpretations/form.js"'), "Form controller missing");
   assert.ok(form.includes('data-form-fields disabled'), "Form must be disabled until submission prevention is installed");
 }

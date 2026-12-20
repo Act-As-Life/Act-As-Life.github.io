@@ -15,9 +15,10 @@ export async function submitInterpretation(endpoint, payload, { fetcher = global
     let data;
     try { data = await response.json(); } catch { /* Treat malformed replies as unconfirmed, without exposing body text. */ }
     if (response.status === 201) {
-      if (typeof data?.submissionId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.submissionId)) return data.submissionId;
+      if (typeof data?.interpretationId === "string" && /^aal-interpretation-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.interpretationId)) return data.interpretationId;
       throw new SubmissionError("unconfirmed");
     }
+    if (response.status === 409) throw new SubmissionError("outdated");
     if (response.status === 422) throw new SubmissionError("validation");
     if (response.status === 413) throw new SubmissionError("tooLarge");
     if (response.status === 403 && data?.error?.code === "turnstile_failed") throw new SubmissionError("turnstile");

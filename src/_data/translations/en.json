@@ -23,7 +23,7 @@
     },
     "interpretation": {
       "title": "Share your interpretation",
-      "description": "Enter details of a recorded interpretation of a script. This form is a test and does not send anything."
+      "description": "Share a public recording of a script and an optional short text."
     }
   },
   "nav": {
@@ -40,7 +40,8 @@
     "about": "A small project about acting and scriptwriting.",
     "github": "Project on GitHub",
     "scriptRights": "Check each script’s licence.",
-    "recordingRights": "Recordings have separate rights."
+    "recordingRights": "Recordings have separate rights.",
+    "contact": "Contact"
   },
   "home": {
     "eyebrow": "Act As Life / Open Scripts",
@@ -105,10 +106,9 @@
       "<p><a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io/issues\">Open an issue on GitHub</a> with these details and the files, or links to them. If you’re comfortable editing repository files, you can send a pull request instead. Submissions are checked before they’re added to the site.</p>",
       "<p>You’ll need a GitHub account to send a script this way.</p>",
       "<h2 id=\"share-an-interpretation\">Share a recorded interpretation</h2>",
-      "<ol><li>Check the script’s licence and follow its credit requirements.</li><li>Upload the recording to an external video site. Make sure you have permission to share it, including the music and participants.</li><li>Credit the script and writer in the video description. Link to the script page and licence, and state changes as required by the licence.</li><li>Open the script page and choose “Share your interpretation”. You can enter the recording and credit details there. You don’t need a GitHub account.</li></ol>",
-      "<p>The form is currently a test: no details are sent or saved by the website. The recording stays where you uploaded it. It doesn’t need the same licence as the script. State the recording’s terms on the video page.</p>",
-      "<h2>Credits and personal details</h2>",
-      "<p>Check that everyone named in a submission is happy to be credited. Only send the details needed for the listing, without private or sensitive information.</p>",
+      "<p>Upload a publicly accessible recording to an external video platform. Open the script page and choose “Share your interpretation”. Send the link and, if you wish, a short text of up to 1,000 characters. You can mention the people involved in the text.</p>",
+      "<p>The text is optional but recommended. The editors may edit it before publication. Please avoid private contact details. You do not need a GitHub account to submit.</p>",
+      "<p>The recording stays on the video platform. The link and text are reviewed before they are added to the script page.</p>",
       "<h2>Adding files directly</h2>",
       "<p>The <a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io#readme\">README on GitHub</a> explains the file format and how to add scripts and recordings. You don’t need to change the page templates or code.</p>"
     ]
@@ -133,7 +133,7 @@
       "<h2>Website code</h2>",
       "<p>A licence for the website’s code hasn’t been chosen yet. The code is published on GitHub, but that alone doesn’t give permission to reuse it. Script licences don’t cover the code. The repository’s README lists the current status.</p>",
       "<h2>The example script</h2>",
-      "<p>The example was generated with AI to show how the site works. It is offered under CC BY 4.0 to the extent copyright applies. Its recording entry uses placeholder credits and has no video.</p>"
+      "<p>The example was generated with AI to show how the site works. It is offered under CC BY 4.0 to the extent copyright applies.</p>"
     ]
   },
   "notFound": {
@@ -157,7 +157,7 @@
   },
   "script": {
     "example": "Example script.",
-    "notice": "This script was generated with AI to show how the site works. The recording entry below uses placeholder credits and has no video.",
+    "notice": "This script was generated with AI to show how the site works.",
     "info": "Script information",
     "language": "Original language",
     "roles": "Roles",
@@ -176,126 +176,59 @@
     "recordings": "Recorded interpretations",
     "send": "Share your interpretation",
     "watchInfo": "Watch recordings on the sites where they were uploaded. Check the video’s own terms before reusing it.",
-    "exampleEntry": "Example entry · No recording",
-    "exampleTitle": "Example recording entry",
-    "exampleDescription": "For a real recording, this paragraph can describe how the scene was approached or filmed.",
     "exampleAuthor": "Act As Life — AI-generated example",
-    "exampleCredits": [
-      {
-        "name": "[Actor name]",
-        "role": "Performer — A"
-      },
-      {
-        "name": "[Actor name]",
-        "role": "Performer — B"
-      },
-      {
-        "name": "[Director name]",
-        "role": "Director"
-      }
-    ],
-    "published": "Published",
-    "watch": "Watch recording",
-    "future": "When a recording is added, its video link and publication date appear here.",
+    "watch": "Watch interpretation",
     "empty": "No recordings have been added yet."
   },
   "form": {
     "eyebrow": "Recorded interpretation",
     "first": "Share your",
     "second": "interpretation",
-    "intro": "Add a link to your recording and tell us who took part.",
-    "noScript": "JavaScript is needed to check this form and add credits. No details can be sent from this page.",
+    "intro": "Share a public recording of the script. A short text about your interpretation is welcome.",
+    "unconfigured": "The form is not open for submissions right now.",
+    "localNotice": "Local test. Submissions can create real review issues. Please use test details.",
+    "connected": "The link and text are reviewed before anything is published. The editors may edit the text.",
+    "noScript": "JavaScript is needed to submit the form. You can also contact us using the address in the footer.",
     "selectedScript": "Script",
-    "originalLanguage": "Script’s original language",
     "back": "Back to the script",
-    "fields": "Interpretation details",
-    "required": "Fields marked * are required.",
-    "optional": "optional",
+    "fields": "Your interpretation",
     "video": "Link to the recording",
-    "videoHint": "Use a full http:// or https:// link to the page where the recording can be watched. Any external video site is fine.",
-    "title": "Interpretation title",
-    "languages": "Interpretation language or languages",
-    "languageHint": "Use language codes: sv for Swedish, en for English, for example. Separate several with commas, such as sv, en or en-GB, fr. Other BCP 47 codes are also accepted.",
-    "noDialogue": "Without dialogue",
-    "credits": "Cast and crew",
-    "creditsHint": "Add one entry for each role in the production. The same person can appear more than once if they had several roles.",
-    "addCredit": "Add a credit",
-    "name": "Name",
-    "role": "Production role",
-    "chooseRole": "Choose a role",
-    "character": "Character",
-    "roleDetails": "Specify the role",
-    "removeCredit": "Remove credit",
-    "description": "Description and artistic choices",
-    "email": "Contact email",
-    "emailHint": "For contact during review. This address must not be published.",
-    "sharingRights": "I have the right to share this recording.",
-    "creditPermission": "I have permission to publish the names and credit details entered here.",
+    "videoHint": "The recording must be publicly accessible. Enter a full https:// link to the page where it can be watched.",
+    "description": "Short text (optional, but recommended)",
+    "descriptionHint": "Tell us about the interpretation. You can mention the people involved. Maximum 1,000 characters. The editors may edit the text. Please avoid private contact details.",
     "check": "Submit interpretation",
-    "roles": {
-      "actor": "Actor",
-      "director": "Director",
-      "cinematographer": "Cinematographer",
-      "editor": "Editor",
-      "producer": "Producer",
-      "sound": "Sound",
-      "lighting": "Lighting",
-      "production_design": "Production design",
-      "costume": "Costume",
-      "makeup": "Hair and makeup",
-      "translator": "Translator",
-      "other": "Other"
-    },
+    "turnstileLabel": "Security check",
+    "turnstileHint": "This check uses Cloudflare Turnstile.",
+    "turnstileRetry": "Try the check again",
     "messages": {
-      "creditNumber": "Credit {number}",
-      "removeCredit": "Remove credit",
-      "creditAdded": "A new credit has been added.",
-      "creditRemoved": "The credit has been removed.",
       "errorTitle": "Check these details",
-      "success": "Thank you! Your interpretation has been submitted for review. Submission ID: {submissionId}.",
+      "success": "Thank you! Your interpretation has been submitted for review. Interpretation ID: {interpretationId}.",
+      "sending": "Submitting interpretation…",
       "errors": {
-        "script": "The script information is missing or invalid. Open the form again from the script page.",
-        "title": "Enter a title.",
-        "titleLength": "Use no more than 200 characters for the title.",
+        "script": "The script reference is missing or invalid. Open the form from the script page again.",
         "video": "Enter a link to the recording.",
-        "videoFormat": "Enter a full http:// or https:// URL without a username or password, using no more than 2048 characters.",
-        "languages": "Enter at least one language, or select Without dialogue.",
-        "languageFormat": "Use BCP 47 codes separated by commas, such as sv, en-GB. Use zxx (without dialogue) on its own.",
-        "credits": "Add at least one credit.",
-        "name": "Enter a name using no more than 160 characters.",
-        "role": "Choose a production role.",
-        "characterLength": "Use no more than 160 characters for the character.",
-        "roleDetails": "Specify the role using no more than 120 characters.",
-        "descriptionLength": "Use no more than 5000 characters for the description.",
-        "email": "Enter a valid contact email address.",
-        "sharingRights": "Confirm that you have the right to share the recording.",
-        "creditPermission": "Confirm that the names and credits may be published.",
+        "videoFormat": "Enter a full HTTPS link without login details, using no more than 2048 characters.",
+        "descriptionLength": "The text must be no more than 1,000 characters.",
         "turnstile": "Complete the security check. If it has expired, try it again."
       },
       "turnstile": {
-        "loading": "Loading the security check.",
+        "loading": "The security check is loading.",
         "verified": "The check is complete.",
-        "expired": "The check has expired. Complete it again before retrying.",
+        "expired": "The check has expired. Complete a fresh check to try again.",
         "failed": "The check failed or could not load. Please try again.",
-        "unconfigured": "The security check is not configured. Contributions cannot be submitted."
+        "unconfigured": "The security check is not configured. Submissions are unavailable."
       },
-      "sending": "Submitting interpretation…",
       "submissionErrors": {
         "notConfigured": "The receiving endpoint is not configured. Nothing has been sent.",
-        "validation": "The receiving service could not accept the details. Check the form and complete a fresh security check before trying again.",
-        "tooLarge": "The submission is too large. Shorten the description or reduce the number of credits, then complete a fresh security check.",
+        "validation": "The service could not accept the link or text. Check the details and complete a fresh security check.",
+        "tooLarge": "The submission is too large. Shorten the text and complete a fresh security check.",
         "turnstile": "The security check was not accepted. Complete a fresh check and try again.",
-        "origin": "The receiving service does not allow requests from this website address. Check the local address and the Worker CORS settings.",
+        "origin": "The receiving service does not allow requests from this website address. Contact us if the problem continues.",
         "unavailable": "The receiving service is unavailable right now. Your details are still here. Try later with a fresh security check.",
-        "verificationUnavailable": "The security check could not be verified right now. Nothing has been forwarded for review. Complete a fresh check before trying again.",
-        "unconfirmed": "We could not confirm the submission. It may still have been received. Your details are still here. Check whether a review issue was created before trying again, and complete a fresh security check if you do."
+        "verificationUnavailable": "The security check could not be verified right now. Complete a fresh check before trying again.",
+        "unconfirmed": "We could not confirm the submission. It may still have been received. Your details are still here. Contact us if you are unsure before trying again with a fresh security check.",
+        "outdated": "This form needs updating. Reload the page before trying again."
       }
-    },
-    "turnstileLabel": "Security check",
-    "turnstileHint": "This check uses Cloudflare Turnstile. Complete a fresh check before trying another submission.",
-    "turnstileRetry": "Try the check again",
-    "unconfigured": "The form is not open for submissions yet. The receiving endpoint needs to be configured first.",
-    "localNotice": "Local integration test. Submissions can create real review issues in our private repository. Please use test details.",
-    "connected": "Your contribution will be sent for review. Nothing is published automatically."
+    }
   }
 }

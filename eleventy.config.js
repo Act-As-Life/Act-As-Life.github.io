@@ -1,3 +1,4 @@
+import { validatePublicIds } from "./tools/public-data.mjs";
 import { validateScript } from "./tools/validate.mjs";
 import { readFileSync } from "node:fs";
 
@@ -26,17 +27,13 @@ export default function (config) {
   config.ignores.add("src/downloads/**");
   const scripts = api => {
     const items = api.getFilteredByGlob("src/scripts/*.md").sort((a, b) => a.data.title.localeCompare(b.data.title, "en"));
-    const ids = new Set();
-    for (const item of items) {
-      if (ids.has(item.data.id)) throw Error("Duplicate permanent script id: " + item.data.id);
-      ids.add(item.data.id);
-    }
+    validatePublicIds(items.map(item => item.data));
     return items;
   };
   config.addCollection("scripts", scripts);
   config.addCollection("scriptVersions", api => scripts(api).flatMap(script => languages.map(({ code }) => ({ locale: code, script }))));
   config.addFilter("localizedUrl", (path, locale) => "/" + locale + "/" + path.replace(/^\/+/, ""));
-  config.addFilter("isLocalized", path => languages.some(({ code }) => path.startsWith("/" + code + "/")));
+  config.addFilter("isLocalized", path => typeof path === "string" && languages.some(({ code }) => path.startsWith("/" + code + "/")));
   config.addFilter("socialLocale", locale => ({ en: "en_GB", sv: "sv_SE" })[locale] || locale.replace("-", "_"));
   config.addFilter("languageName", (code, locale, fallback) => {
     try { return new Intl.DisplayNames([locale], { type: "language" }).of(code); } catch { return fallback || code; }
@@ -46,8 +43,6 @@ export default function (config) {
     const extension = file.url.split(".").pop().toLowerCase();
     return file.labels?.[locale] || (extension === "pdf" ? text.pdf : extension === "md" ? text.markdown : text.download + " " + extension.toUpperCase());
   });
-  config.addFilter("readableDate", (value, locale = "en") => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(value)));
-  config.addFilter("isoDate", value => new Date(value).toISOString().slice(0, 10));
   config.addFilter("absolute", path => new URL(path, site.url).href);
   config.addFilter("videoUrl", value => {
     const url = new URL(value);

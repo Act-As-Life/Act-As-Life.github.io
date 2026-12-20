@@ -23,7 +23,7 @@
     },
     "interpretation": {
       "title": "Dela din tolkning",
-      "description": "Fyll i uppgifter om en inspelad tolkning av ett manus. Formuläret är ett test och skickar inga uppgifter."
+      "description": "Dela en offentlig inspelning av ett manus och en kort, frivillig text."
     }
   },
   "nav": {
@@ -40,7 +40,8 @@
     "about": "Ett litet projekt om skådespeleri och manusförfattande.",
     "github": "Projektet på GitHub",
     "scriptRights": "Se licensen för varje manus.",
-    "recordingRights": "Inspelningar har egna rättigheter."
+    "recordingRights": "Inspelningar har egna rättigheter.",
+    "contact": "Kontakt"
   },
   "home": {
     "eyebrow": "Act As Life / Open Scripts",
@@ -105,10 +106,9 @@
       "<p><a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io/issues\">Öppna ett ärende på GitHub</a> med uppgifterna och filerna, eller länkar till dem. Om du är van vid att redigera filer i ett repository kan du göra en pull request i stället. Bidrag gås igenom innan de läggs till på webbplatsen.</p>",
       "<p>Du behöver ett GitHub-konto för att skicka in ett manus på det här sättet.</p>",
       "<h2 id=\"share-an-interpretation\">Dela en inspelad tolkning</h2>",
-      "<ol><li>Läs manusets licens och följ kraven på hur författare och källa ska anges.</li><li>Lägg upp inspelningen på en extern videosida. Se till att du har tillstånd att dela den, även när det gäller musik och medverkande.</li><li>Ange manusets titel och författare i videobeskrivningen. Länka till manussidan och licensen och ange eventuella ändringar enligt licensens krav.</li><li>Öppna manussidan och välj ”Dela din tolkning”. Där kan du fylla i uppgifter om inspelningen och de medverkande. Du behöver inget GitHub-konto.</li></ol>",
-      "<p>Formuläret är tills vidare ett test: inga uppgifter skickas eller sparas på webbplatsen. Inspelningen ligger kvar där du laddade upp den. Den behöver inte ha samma licens som manuset. Ange inspelningens villkor på videosidan.</p>",
-      "<h2>Namn och personuppgifter</h2>",
-      "<p>Stäm av att alla som nämns i bidraget vill stå med. Skicka bara de uppgifter som behövs för presentationen och undvik privata eller känsliga uppgifter.</p>",
+      "<p>Ladda upp en offentligt tillgänglig inspelning på en extern videoplattform. Öppna manussidan och välj ”Dela din tolkning”. Skicka länken och gärna en kort text, högst 1 000 tecken. Du kan själv nämna medverkande i texten.</p>",
+      "<p>Texten är frivillig men rekommenderad. Redaktionen kan redigera den innan publicering. Undvik privata kontaktuppgifter. Du behöver inget GitHub-konto för att skicka in.</p>",
+      "<p>Inspelningen ligger kvar på videoplattformen. Länken och texten granskas innan de läggs till på manussidan.</p>",
       "<h2>Lägga till filer direkt</h2>",
       "<p>I <a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io#readme\">README på GitHub</a> beskrivs filformatet och hur du lägger till manus och inspelningar. Du behöver inte ändra sidmallar eller kod.</p>"
     ]
@@ -132,7 +132,7 @@
       "<h2>Webbplatsens kod</h2>",
       "<p>Någon licens för webbplatsens kod har inte valts ännu. Koden finns på GitHub, men det ger i sig inte tillstånd att återanvända den. Manusens licenser gäller inte för koden. Aktuell information finns i repositoryts README.</p>",
       "<h2>Exempelmanuset</h2>",
-      "<p>Exempelmanuset har genererats med AI för att visa hur webbplatsen fungerar. Det erbjuds med CC BY 4.0 i den mån upphovsrätt gäller. Exemplet på en inspelning innehåller platshållare för medverkande och saknar video.</p>"
+      "<p>Exempelmanuset har genererats med AI för att visa hur webbplatsen fungerar. Det erbjuds med CC BY 4.0 i den mån upphovsrätt gäller.</p>"
     ]
   },
   "notFound": {
@@ -156,7 +156,7 @@
   },
   "script": {
     "example": "Exempelmanus.",
-    "notice": "Det här manuset har genererats med AI för att visa hur webbplatsen fungerar. Exemplet på en inspelning nedan har platshållare för medverkande och saknar video.",
+    "notice": "Det här manuset är AI-genererat för att visa hur webbplatsen fungerar.",
     "info": "Om manuset",
     "language": "Originalspråk",
     "roles": "Roller",
@@ -175,100 +175,39 @@
     "recordings": "Inspelade tolkningar",
     "send": "Dela din tolkning",
     "watchInfo": "Se inspelningarna där de har laddats upp. Läs videons egna villkor innan du återanvänder den.",
-    "exampleEntry": "Exempel · Ingen inspelning",
-    "exampleTitle": "Exempel på en inspelning",
-    "exampleDescription": "Här kan en riktig inspelning beskrivas, till exempel hur scenen spelades eller filmades.",
     "exampleAuthor": "Act As Life — AI-genererat exempel",
-    "exampleCredits": [
-      {
-        "name": "[Skådespelarens namn]",
-        "role": "Skådespelare — A"
-      },
-      {
-        "name": "[Skådespelarens namn]",
-        "role": "Skådespelare — B"
-      },
-      {
-        "name": "[Regissörens namn]",
-        "role": "Regissör"
-      }
-    ],
-    "published": "Publicerad",
-    "watch": "Se inspelningen",
-    "future": "När en inspelning läggs till visas videolänken och publiceringsdatumet här.",
+    "watch": "Se tolkningen",
     "empty": "Inga inspelningar har lagts till ännu."
   },
   "form": {
     "eyebrow": "Inspelad tolkning",
     "first": "Dela din",
     "second": "tolkning",
-    "intro": "Lägg till en länk till inspelningen och berätta vilka som var med.",
-    "noScript": "JavaScript behövs för att kontrollera formuläret och lägga till medverkande. Inga uppgifter kan skickas från den här sidan.",
+    "intro": "Dela en offentlig inspelning av manuset. Lägg gärna till en kort text om tolkningen.",
+    "unconfigured": "Formuläret är inte öppet för inskickning just nu.",
+    "localNotice": "Lokalt test. Inskickningar kan skapa riktiga granskningsärenden. Använd testuppgifter.",
+    "connected": "Länken och texten granskas innan något publiceras. Redaktionen kan redigera texten.",
+    "noScript": "JavaScript behövs för att skicka in formuläret. Du kan också kontakta oss via adressen i sidfoten.",
     "selectedScript": "Manus",
-    "originalLanguage": "Manusets originalspråk",
     "back": "Tillbaka till manuset",
-    "fields": "Om tolkningen",
-    "required": "Fält markerade med * måste fyllas i.",
-    "optional": "frivilligt",
+    "fields": "Din tolkning",
     "video": "Länk till inspelningen",
-    "videoHint": "Ange en fullständig http://- eller https://-länk till sidan där inspelningen går att se. Du kan använda vilken extern videosida som helst.",
-    "title": "Tolkningens titel",
-    "languages": "Tolkningens språk",
-    "languageHint": "Ange språkkoder, till exempel sv för svenska och en för engelska. Skilj flera språk med kommatecken, som sv, en eller en-GB, fr. Andra BCP 47-koder går också bra.",
-    "noDialogue": "Utan dialog",
-    "credits": "Medverkande",
-    "creditsHint": "Lägg till en rad för varje funktion i produktionen. Samma person kan stå på flera rader om hen hade flera funktioner.",
-    "addCredit": "Lägg till medverkan",
-    "name": "Namn",
-    "role": "Funktion i produktionen",
-    "chooseRole": "Välj funktion",
-    "character": "Rollfigur",
-    "roleDetails": "Beskriv funktionen",
-    "removeCredit": "Ta bort medverkan",
-    "description": "Beskrivning och konstnärliga val",
-    "email": "Kontaktpersonens e-postadress",
-    "emailHint": "För kontakt vid granskning. Adressen ska inte publiceras.",
-    "sharingRights": "Jag har rätt att dela den här inspelningen.",
-    "creditPermission": "Jag har tillstånd att publicera namnen och uppgifterna om medverkande som jag anger här.",
+    "videoHint": "Inspelningen ska vara offentligt tillgänglig. Ange en fullständig https://-länk till sidan där den går att se.",
+    "description": "Kort text (frivillig men rekommenderad)",
+    "descriptionHint": "Berätta gärna om tolkningen. Du kan själv nämna medverkande. Högst 1 000 tecken. Redaktionen kan redigera texten. Undvik privata kontaktuppgifter.",
     "check": "Skicka in tolkning",
-    "roles": {
-      "actor": "Skådespelare",
-      "director": "Regissör",
-      "cinematographer": "Fotograf",
-      "editor": "Klippare",
-      "producer": "Producent",
-      "sound": "Ljud",
-      "lighting": "Ljus",
-      "production_design": "Scenografi",
-      "costume": "Kostym",
-      "makeup": "Mask och smink",
-      "translator": "Översättare",
-      "other": "Övrigt"
-    },
+    "turnstileLabel": "Säkerhetskontroll",
+    "turnstileHint": "Kontrollen görs med Cloudflare Turnstile.",
+    "turnstileRetry": "Gör om kontrollen",
     "messages": {
-      "creditNumber": "Medverkan {number}",
-      "removeCredit": "Ta bort medverkan",
-      "creditAdded": "En ny rad för medverkan har lagts till.",
-      "creditRemoved": "Raden för medverkan har tagits bort.",
       "errorTitle": "Kontrollera de här uppgifterna",
-      "success": "Tack! Din tolkning har skickats in för granskning. Inskicknings-ID: {submissionId}.",
+      "success": "Tack! Din tolkning har skickats in för granskning. Tolknings-ID: {interpretationId}.",
+      "sending": "Skickar in tolkningen…",
       "errors": {
-        "script": "Uppgifterna om manuset saknas eller är felaktiga. Öppna formuläret igen från manussidan.",
-        "title": "Ange en titel.",
-        "titleLength": "Titeln får vara högst 200 tecken.",
+        "script": "Uppgiften om manuset saknas eller är felaktig. Öppna formuläret från manussidan igen.",
         "video": "Ange en länk till inspelningen.",
-        "videoFormat": "Ange en fullständig http://- eller https://-länk utan användarnamn eller lösenord, med högst 2048 tecken.",
-        "languages": "Ange minst ett språk eller välj Utan dialog.",
-        "languageFormat": "Använd BCP 47-koder med kommatecken mellan språken, till exempel sv, en-GB. Använd zxx (utan dialog) separat.",
-        "credits": "Lägg till minst en medverkan.",
-        "name": "Ange ett namn med högst 160 tecken.",
-        "role": "Välj en funktion i produktionen.",
-        "characterLength": "Rollfiguren får vara högst 160 tecken.",
-        "roleDetails": "Beskriv funktionen med högst 120 tecken.",
-        "descriptionLength": "Beskrivningen får vara högst 5000 tecken.",
-        "email": "Ange en giltig e-postadress till kontaktpersonen.",
-        "sharingRights": "Bekräfta att du har rätt att dela inspelningen.",
-        "creditPermission": "Bekräfta att namn och uppgifter om medverkande får publiceras.",
+        "videoFormat": "Ange en fullständig HTTPS-länk utan inloggningsuppgifter, med högst 2048 tecken.",
+        "descriptionLength": "Texten får vara högst 1 000 tecken.",
         "turnstile": "Slutför säkerhetskontrollen. Om den har gått ut behöver du göra om den."
       },
       "turnstile": {
@@ -278,23 +217,17 @@
         "failed": "Kontrollen misslyckades eller kunde inte laddas. Försök igen.",
         "unconfigured": "Säkerhetskontrollen är inte konfigurerad. Inga bidrag kan skickas."
       },
-      "sending": "Skickar in tolkningen…",
       "submissionErrors": {
         "notConfigured": "Mottagningen är inte konfigurerad. Inga uppgifter har skickats.",
-        "validation": "Mottagningen kunde inte godkänna uppgifterna. Kontrollera formuläret och gör om säkerhetskontrollen före nästa försök.",
-        "tooLarge": "Uppgifterna tar för stor plats. Korta beskrivningen eller minska antalet medverkansrader och gör om säkerhetskontrollen.",
+        "validation": "Mottagningen kunde inte godkänna länken eller texten. Kontrollera uppgifterna och gör en ny säkerhetskontroll.",
+        "tooLarge": "Uppgifterna tar för stor plats. Korta texten och gör en ny säkerhetskontroll.",
         "turnstile": "Säkerhetskontrollen kunde inte godkännas. Gör om den och försök igen.",
-        "origin": "Mottagningen tillåter inte anrop från den här webbplatsadressen. Kontrollera den lokala adressen och Workerns CORS-inställningar.",
+        "origin": "Mottagningen tillåter inte anrop från den här webbplatsadressen. Kontakta oss om felet kvarstår.",
         "unavailable": "Mottagningen är inte tillgänglig just nu. Dina uppgifter finns kvar. Försök senare med en ny säkerhetskontroll.",
-        "verificationUnavailable": "Säkerhetskontrollen kunde inte verifieras just nu. Inget har skickats vidare till granskning. Gör om kontrollen innan du försöker igen.",
-        "unconfirmed": "Vi kunde inte bekräfta inskickningen. Bidraget kan ändå ha tagits emot. Dina uppgifter finns kvar. Kontrollera om ett ärende skapats innan du försöker igen, och gör då en ny säkerhetskontroll."
+        "verificationUnavailable": "Säkerhetskontrollen kunde inte verifieras just nu. Gör om kontrollen innan du försöker igen.",
+        "unconfirmed": "Vi kunde inte bekräfta inskickningen. Bidraget kan ändå ha tagits emot. Dina uppgifter finns kvar. Kontakta oss om du är osäker innan du försöker igen med en ny säkerhetskontroll.",
+        "outdated": "Formuläret behöver uppdateras. Ladda om sidan innan du försöker igen."
       }
-    },
-    "turnstileLabel": "Säkerhetskontroll",
-    "turnstileHint": "Kontrollen görs med Cloudflare Turnstile. Gör om den inför ett nytt inskickningsförsök.",
-    "turnstileRetry": "Gör om kontrollen",
-    "unconfigured": "Formuläret är ännu inte öppet för inskickning. Mottagningen behöver konfigureras först.",
-    "localNotice": "Lokalt integrationstest. Inskickningar kan skapa riktiga granskningsärenden i vårt privata repository. Använd testuppgifter.",
-    "connected": "Ditt bidrag skickas för granskning. Ingenting publiceras automatiskt."
+    }
   }
 }

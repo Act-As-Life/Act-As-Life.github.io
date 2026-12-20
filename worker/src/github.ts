@@ -2,11 +2,11 @@ import type { Env, ReceivedSubmission } from "./types.ts";
 import { MAX_ISSUE_BYTES } from "./types.ts";
 import { ApiError } from "./errors.ts";
 import { consoleDiagnostics, emitDiagnostic, readGitHubErrorMessage, safeException } from "./diagnostics.ts";
-import type { DiagnosticLogger, ExceptionFormatter } from "./diagnostics.ts";
+import type { DiagnosticLogger } from "./diagnostics.ts";
 import catalogData from "./script-catalog.json" with { type: "json" };
 
 export type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
-const catalog: Record<string, { title: string; originalLanguage: string }> = catalogData;
+const catalog: Record<string, { title: string }> = catalogData;
 
 function codeBlock(value: string, language = "text"): string {
   const runs = value.match(/\x60+/g) || [];
@@ -15,27 +15,18 @@ function codeBlock(value: string, language = "text"): string {
 }
 
 export function issueBody(submission: ReceivedSubmission): string {
-  const work = submission.interpretation;
-  const credits = work.credits.map(credit => credit.name + " — " + credit.role + (credit.character ? " — character: " + credit.character : "") + (credit.roleDetails ? " — " + credit.roleDetails : "")).join("\n");
-  // User text stays in dynamically sized code fences: no Markdown, mentions or HTML is executed.
+  const structured = { schemaVersion: 2, interpretationId: submission.interpretationId, scriptId: submission.scriptId, url: submission.url, ...(submission.description ? { description: submission.description } : {}) };
   return [
-    "# Interpretation for administrative review",
-    "Submission ID: " + submission.submissionId,
-    "Submitted at (UTC): " + submission.submittedAt,
-    "## Script", codeBlock(catalog[submission.script.id]!.title + "\nID: " + submission.script.id + "\nOriginal language: " + submission.script.originalLanguage),
-    "## Interpretation title", codeBlock(work.title),
-    "## Recording link", codeBlock(work.videoUrl),
-    "Interface language: " + submission.interfaceLanguage,
-    "Interpretation languages: " + work.languages.join(", "),
-    "## Cast and crew", codeBlock(credits),
-    "## Description and artistic choices", codeBlock(work.description || "(not provided)"),
-    "## Private contact — do not publish", codeBlock(submission.privateContact.email),
-    "Sharing rights confirmed: yes. Permission to publish credits confirmed: yes.",
-    "## Complete structured JSON (schemaVersion 1)", codeBlock(JSON.stringify(submission, null, 2), "json")
+    "# Interpretation for editorial review",
+    "Interpretation ID: " + submission.interpretationId,
+    "## Script", codeBlock(catalog[submission.scriptId]!.title + "\nID: " + submission.scriptId),
+    "## Public recording", codeBlock(submission.url),
+    ...(submission.description ? ["## Short text (edit before publication if needed)", codeBlock(submission.description)] : []),
+    "## Structured JSON (schemaVersion 2)", codeBlock(JSON.stringify(structured, null, 2), "json")
   ].join("\n\n");
 }
 
-export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics, formatException: ExceptionFormatter = safeException): Promise<void> {
+export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics): Promise<void> {
   const owner = env.GITHUB_OWNER || "";
   const repo = env.GITHUB_REPO || "";
   const token = env.GITHUB_TOKEN?.trim();
@@ -53,7 +44,7 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
     let response: Response;
     try { response = await fetcher(destination, { ...init, method }); }
     catch (error) {
-      emitDiagnostic(logger, { event: "github_exception", phase: "fetch", method, destination, ...formatException(error) });
+      emitDiagnostic(logger, { event: "github_exception", phase: "fetch", method, destination, ...safeException(error) });
       throw error;
     }
     emitDiagnostic(logger, { event: "github_response", method, destination, status: response.status });
@@ -65,18 +56,18 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
     return response;
   }
   try {
-    // Fail closed: never write contact information into a public or internal repository.
+    // Fail closed: write interpretation submissions only into a private repository.
     const metadata = await githubRequest("GET", endpoint, { headers, signal: controller.signal, redirect: "manual" }, 200);
     let info: unknown;
     try { info = await metadata.json(); }
     catch (error) {
-      emitDiagnostic(logger, { event: "github_exception", phase: "response", method: "GET", destination: endpoint, ...formatException(error) });
+      emitDiagnostic(logger, { event: "github_exception", phase: "response", method: "GET", destination: endpoint, ...safeException(error) });
       throw error;
     }
     if (typeof info !== "object" || !info || !("private" in info) || info.private !== true || !("visibility" in info) || info.visibility !== "private" || !("has_issues" in info) || info.has_issues !== true) throw new ApiError(503, "repository_unavailable");
     const response = await githubRequest("POST", endpoint + "/issues", {
       method: "POST", headers, signal: controller.signal, redirect: "manual",
-      body: JSON.stringify({ title: "[Interpretation] " + submission.interpretation.title, body })
+      body: JSON.stringify({ title: "[Interpretation] " + catalog[submission.scriptId]!.title, body })
     }, 201);
     // Successful response bodies, private issue URLs, headers and submission data are never logged.
     await response.body?.cancel().catch(() => {});

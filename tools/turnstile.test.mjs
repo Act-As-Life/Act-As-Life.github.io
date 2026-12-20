@@ -71,11 +71,10 @@ test("missing configuration and failed API loading cannot mint a token", async (
   assert.equal(failed.challenge.getToken(), "");
 });
 
-test("schemaVersion 1 carries a separate token for the submission transport", () => {
-  const script = { id: "aal-script-0001", originalLanguage: "en", interfaceLanguage: "sv" };
-  const draft = { title: "A reading", videoUrl: "https://video.example.test/1", languageTags: "en", noDialogue: false, credits: [{ name: "Test", role: "actor", character: "A" }], description: "", email: "test@example.test", shareRecording: true, publishCredits: true };
-  const payload = buildInterpretationData(draft, script, "private-turnstile-token");
-  assert.equal(payload.schemaVersion, 1);
+test("schemaVersion 2 carries a separate token with only link, optional text and script ID", () => {
+  const payload = buildInterpretationData({ url: "https://video.example.test/1", description: "" }, { id: "aal-script-0001" }, "private-turnstile-token");
+  assert.deepEqual(Object.keys(payload).sort(), ["schemaVersion", "scriptId", "turnstileToken", "url"]);
+  assert.equal(payload.schemaVersion, 2);
   assert.equal(payload.turnstileToken, "private-turnstile-token");
-  assert.throws(() => buildInterpretationData(draft, script, ""));
+  assert.throws(() => buildInterpretationData({ url: "https://video.example.test/1", description: "" }, { id: "aal-script-0001" }, ""));
 });

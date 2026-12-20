@@ -12,3 +12,5 @@ permalink: "/{{ variant.prefix }}contribute/"
 {% set section = t.contribute %}
 <header class="page-heading"><p class="eyebrow">{{ section.eyebrow }}</p><h1>{{ section.first }}<br><em>{{ section.second }}</em></h1><p>{{ section.intro }}</p></header>
 <div class="prose">{% for block in section.body %}{{ block | safe }}{% endfor %}</div>
+
+<p><a href="mailto:{{ site.contactEmail }}">{{ t.footer.contact }}: {{ site.contactEmail }}</a></p>

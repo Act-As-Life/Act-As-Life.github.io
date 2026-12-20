@@ -36,7 +36,7 @@
   <main id="main" class="wrap" tabindex="-1">{{ content | safe }}</main>
   <footer class="site-footer wrap">
     <div><a class="footer-brand" href="{{ '' | localizedUrl(locale) }}">Act As Life</a><p>{{ t.footer.about }}</p></div>
-    <div><a href="{{ site.repository }}">{{ t.footer.github }} ↗</a><p>{{ t.footer.scriptRights }}<br>{{ t.footer.recordingRights }}</p></div>
+    <div><a href="{{ site.repository }}">{{ t.footer.github }} ↗</a><p><a href="mailto:{{ site.contactEmail }}">{{ t.footer.contact }}: {{ site.contactEmail }}</a></p><p>{{ t.footer.scriptRights }}<br>{{ t.footer.recordingRights }}</p></div>
   </footer>
 </body>
 </html>

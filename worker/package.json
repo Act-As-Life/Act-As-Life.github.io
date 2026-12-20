@@ -7,12 +7,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787 --var TURNSTILE_TEST_MODE:true",
+    "dev": "wrangler dev --config wrangler.dev.jsonc --local --ip 127.0.0.1 --port 8787",
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/index.test.ts",
-    "check": "npm run typecheck && npm test && npm run build",
-    "dev:debug": "wrangler dev --local --ip 127.0.0.1 --port 8787 --var LOCAL_GITHUB_DIAGNOSTICS:true --var TURNSTILE_TEST_MODE:true"
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

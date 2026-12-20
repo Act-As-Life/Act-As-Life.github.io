@@ -18,3 +18,7 @@ tmp/
 !/.env.example
 /.dev.vars*
 !/.dev.vars.example
+/.prod.vars*
+
+# Legacy private editorial working material remains ignored.
+/.editorial/

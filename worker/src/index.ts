@@ -3,7 +3,6 @@ import { validateSubmission } from "./validation.ts";
 import { createIssue } from "./github.ts";
 import { verifyTurnstile } from "./turnstile.ts";
 import { consoleDiagnostics } from "./diagnostics.ts";
-import { createLocalExceptionFormatter, localDiagnosticsEnabled } from "./local-diagnostics.ts";
 import type { DiagnosticLogger } from "./diagnostics.ts";
 import type { Fetcher } from "./github.ts";
 import type { Env, ReceivedSubmission } from "./types.ts";
@@ -63,13 +62,14 @@ export function createWorker(fetcher: Fetcher = fetch, logger: DiagnosticLogger 
       }
       if (request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() !== "application/json" || ![null, "identity"].includes(request.headers.get("Content-Encoding"))) return reply(415, { error: { code: "unsupported_media_type" } });
       try {
-        const result = validateSubmission(await readJson(request));
+        const input = await readJson(request);
+        if (input && typeof input === "object" && "schemaVersion" in input && input.schemaVersion !== 2) throw new ApiError(409, "unsupported_schema");
+        const result = validateSubmission(input);
         if (!result.ok) return reply(422, { error: { code: "validation_failed", fields: result.fields } });
         await verifyTurnstile(result.turnstileToken, request.url, env, fetcher);
-        const submission: ReceivedSubmission = { ...result.value, submissionId: crypto.randomUUID(), submittedAt: new Date().toISOString() };
-        const formatException = localDiagnosticsEnabled(request.url, env) ? createLocalExceptionFormatter(env, submission, [result.turnstileToken]) : undefined;
-        await createIssue(submission, env, fetcher, logger, formatException);
-        return reply(201, { submissionId: submission.submissionId });
+        const submission: ReceivedSubmission = { ...result.value, interpretationId: "aal-interpretation-" + crypto.randomUUID() };
+        await createIssue(submission, env, fetcher, logger);
+        return reply(201, { interpretationId: submission.interpretationId });
       } catch (error) {
         return error instanceof ApiError ? reply(error.status, { error: { code: error.code } }) : reply(500, { error: { code: "internal_error" } });
       }

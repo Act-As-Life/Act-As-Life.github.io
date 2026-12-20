@@ -17,17 +17,7 @@ downloads:
     url: /downloads/the-chair-between-us.pdf
   - label: Download editable Markdown
     url: /downloads/the-chair-between-us.md
-interpretations:
-  - title: Example recording entry
-    example: true
-    description: "For a real recording, this paragraph can describe how the scene was approached or filmed."
-    credits:
-      - name: "[Actor name]"
-        role: Performer — A
-      - name: "[Actor name]"
-        role: Performer — B
-      - name: "[Director name]"
-        role: Director
+interpretations: []
 ---
 ## The Chair Between Us
 

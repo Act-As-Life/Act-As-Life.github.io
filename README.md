@@ -1,167 +1,68 @@
-# Act As Life — Open Scripts
+# Act As Life – Open Scripts
+
+An open script library for actors, filmmakers and teachers.
 
 **One script. Many interpretations.**
 
-An open script library for actors, filmmakers and teachers. Scripts and their recorded interpretations link to each other, making different readings of the same text discoverable.
+Read, download, rehearse, adapt or film a script under its own licence. Recorded interpretations stay on external video platforms. Each interpretation consists of a public video link and an optional short text. The editors may edit that text before publication.
 
-## Run locally
+## Develop locally
 
-Use Node.js 24 LTS (Node 22 or later is supported) and npm.
+Use Node.js 24 LTS. In the repository root:
 
 ```sh
 npm ci
+npm run check
 npm start
 ```
 
-Open the local address printed by Eleventy, normally `http://localhost:8080`.
+Open http://localhost:8080. The root selects Swedish or English using the browser preference or an explicit saved choice. Content pages use `/sv/` and `/en/`; `/404.html` is the technical GitHub Pages error page. Scripts keep their original language in both interfaces. See [LanguagesSipport.md](LanguagesSipport.md).
 
-```sh
-npm run build  # generates _site/
-npm run check  # builds, then checks local links, anchors and essential output
-```
-
-Only Eleventy is a direct dependency. A small client-side script chooses the interface language at the root and saves explicit language choices. The interpretation form uses JavaScript for validation, Turnstile and submission to a build-configured Worker endpoint. Local development defaults to the local Worker; production submission stays disabled until an endpoint is configured. Form data is never logged to the console. There is no database, login, analytics, remote font or video embed. Visitors follow ordinary links to recordings, so video platforms are not contacted until a visitor chooses to leave the site.
-
-## Information architecture
-
-| URL | Purpose |
-| --- | --- |
-| `/` | Choose interface language; English fallback without JavaScript |
-| `/sv/scripts/` and `/en/scripts/` | List scripts and their key metadata |
-| `/sv/scripts/<filename>/` and `/en/scripts/<filename>/` | Script, downloads, licence and interpretations |
-| `/sv/contribute/` and `/en/contribute/` | Explain script and recording contributions |
-| `/sv/licences/` and `/en/licences/` | Explain the separate rights for scripts, recordings and code |
-
-The interface is available in Swedish and English. Every script appears in both libraries in its original language, with the appropriate HTML `lang` attribute. Old unprefixed URLs remain available in English. See [LanguagesSipport.md](LanguagesSipport.md) for language selection, translations and adding languages.
-
-```text
-src/
-  _data/site.json           Site name, canonical URL and repository
-  _data/languages.json      Supported interface languages
-  _data/translations/       English and Swedish interface text
-  src.11tydata.js           Shared language and page metadata
-  _includes/               Shared layouts and script card
-  assets/                  CSS, logo and language-selection script
-  downloads/               PDFs and optional editable files
-  scripts/                 One Markdown file per script
-  index.njk                Home
-  contribute.njk           Shared contribution page
-  licences.njk             Shared licence page
-  script-pages.njk          Localized script pages
-tools/
-  validate.mjs             Checks script metadata during every build
-  check.mjs                Checks generated pages and local links
-.github/workflows/pages.yml Build, check and deploy
-```
+Eleventy is the only direct website dependency. Markdown and structured front matter provide the content. There are no accounts, database, video uploads or video embeds. Turnstile is loaded on interpretation forms. The separate TypeScript Worker receives submissions and creates private GitHub issues.
 
 ## Add a script
 
-1. Add a UTF-8 Markdown file in `src/scripts/`, using a stable lowercase, hyphenated filename. For example, `a-new-scene.md` becomes `/scripts/a-new-scene/`. Do not rename a published file casually: recordings may link to its URL.
-2. Put its downloadable PDF in `src/downloads/`. Add an editable file if available. The website does not automatically generate PDFs: contributors supply them. Keep downloads consistent with the displayed text, and include author, source URL and licence in the files themselves.
-3. Use YAML front matter as below, followed by the script text. Replace all bracketed values before submitting. Positive whole numbers are required for `roles` and `durationMinutes`. Use a language tag such as `en`, `sv` or `pt-BR`.
+1. Add a Markdown file in `src/scripts/`, using the existing script as a structural example.
+2. Set a unique permanent `id`, title, author, description, `scriptLanguage`, `languageName`, genre, positive `roles` and `durationMinutes`. Do not change the ID when a title or filename changes.
+3. Set the script's `licence.name` and HTTPS `licence.url`. Put downloadable files under `src/downloads/`; include a PDF and optionally an editable file. List each download's label and root-relative URL.
+4. Write the script body in Markdown and start with `interpretations: []`.
+5. Run `npm run check` and inspect the pages and downloads locally.
 
-```yaml
----
-id: "[unique-permanent-id]"
-title: "[Script title]"
-author: "[Writer's credited name]"
-description: "[A short description]"
-scriptLanguage: sv
-languageName: Swedish
-genre: Drama
-roles: 2
-durationMinutes: 5
-licence:
-  name: CC BY 4.0
-  url: https://creativecommons.org/licenses/by/4.0/
-downloads:
-  - label: Download PDF
-    url: /downloads/a-new-scene.pdf
-  - label: Download editable Markdown
-    url: /downloads/a-new-scene.md
-interpretations: []
----
+The Chair Between Us is clearly marked as an AI-generated example. It has no recorded interpretations. Do not copy its `example: true` flag to a real script.
 
-## Characters
+## Receive and review interpretations
 
-Describe the roles here.
+The form collects only an HTTPS recording link and optional text of at most 1,000 characters. Text is recommended; contributors may mention participants themselves. Recordings must be publicly accessible. Editors may edit the text. No contact address, participant list, roles, recording title, language or publication date is requested.
 
-## The scene
+The Worker assigns a permanent `aal-interpretation-<uuid-v4>` ID and shows it in the receipt. Turnstile tokens are verified before GitHub is contacted and are never saved in issues. The Worker accepts only schemaVersion 2 and rejects old or unknown fields.
 
-*Stage directions.*
+Review submissions manually in the private Act-As-Life/submissions repository through the organisation's **Editorial workflow** Project, number 1. Its **Status** field is the only source of review status. Labels are not used for approval. Nothing is published automatically.
 
-**A:** Your text here.
-```
-
-4. Run `npm run check` and review the script page locally. Check punctuation, paragraphs, credits, downloads and the PDF itself. Submit a pull request.
-
-Every script needs a unique permanent ID (lowercase letters, digits and hyphens; keep it unchanged after publication), a licence name and HTTPS licence link, plus at least one PDF download. The build rejects missing required metadata and nonexistent download files. The body uses Markdown: use `##` and `###` headings, as the layout already supplies the page's main heading. Treat repository content as trusted editorial input; Markdown can include HTML, so review contributions before merging.
-
-`the-chair-between-us.md` is an explicitly marked AI-generated demonstration, not a real contribution. Its `example: true` flag shows the notice on the website. Do not copy that flag to a real script.
-
-## Interpretation form
-
-Each script page links to a Swedish or English form with the script preselected. In local development the form validates and POSTs to the local Worker for private review. It shows a submission ID only after HTTP 201. Production remains disabled without a configured API endpoint. See [InterpretationForm.md](InterpretationForm.md) for the data format, design decisions, file responsibilities and local test steps.
-
-## Add a recorded interpretation administratively
-
-Edit the relevant script's `interpretations` list. No template or code change is needed. A real entry has this shape:
+After approval, edit the relevant script's `interpretations` list manually:
 
 ```yaml
 interpretations:
-  - title: "[Recording title]"
-    description: "[Short description of this interpretation]"
-    credits:
-      - name: "[Participant name]"
-        role: "Performer — A"
-      - name: "[Participant name]"
-        role: Director
-    url: "[Actual HTTPS video URL]"
-    published: "2026-12-18"
+  - id: aal-interpretation-<ID-from-the-receipt>
+    url: "[Public HTTPS recording URL]"
+    description: "[Optional, reviewed text; maximum 1,000 characters]"
 ```
 
-Replace the bracketed fields with actual, approved information. Dates use `YYYY-MM-DD`. The date above only illustrates the format. Recordings stay on an external platform; do not upload video files to this repository. Their rights need not match the script's licence.
+Replace the placeholders with reviewed information. Preserve the Worker's ID. Omit `description` when no text is needed. The script association comes from the containing manuscript, so no additional script reference is needed in the public entry. Run `npm run check`; confirm the recording is public in a browser. Mark the Project item Published only after the website change is actually published. See [PublicData.md](PublicData.md).
 
-Ask the contributor to credit the script in the recording's description and link back to its canonical script page. Confirm that backlink, the video destination, participant credits and publication date during review. The site cannot enforce a description on an external platform. Do not invent credits, dates or recording URLs.
+## Test the whole submission flow
 
-The initial sample contains a separate `example: true` interpretation with placeholders and no URL or date. It renders as a layout example, without a watch link. That form is only permitted on an example script. Real interpretations require a working HTTPS URL and publication date. Run `npm run check` after editing and check the external video manually.
+See [InterpretationForm.md](InterpretationForm.md) for the two-terminal setup and [worker/README.md](worker/README.md) for local secrets and a manual request. Local development uses official Turnstile test keys and a separate CORS configuration. Automated tests mock GitHub and Siteverify and create no real issues.
 
-## Publish on GitHub Pages
+The public API endpoint is configured at build time with `INTERPRETATION_API_ENDPOINT`; Eleventy serve mode defaults to `http://127.0.0.1:8787/api/submit-interpretation`. Without an endpoint a normal build keeps submission disabled. The public Turnstile Site Key is configured with `TURNSTILE_SITE_KEY`; secrets belong only in the Worker. See [Turnstile.md](Turnstile.md).
 
-The target repository is `Act-As-Life/Act-As-Life.github.io`, served at `https://actaslife.org/` through GitHub Pages. This configuration uses root-relative paths, without a repository subpath.
+## Contact and publication
 
-1. Push this project to the `main` branch of that repository.
-2. In GitHub, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. A repository administrator can also configure this via the GitHub API.
-3. A push to `main` runs `.github/workflows/pages.yml`: install locked dependencies with `npm ci`, build and check, upload `_site`, then deploy to Pages. Pull requests build and check without deploying. The workflow can also be started manually.
-4. Check the Actions run, then visit the site. Open a script, download both files and follow the contribution links.
+The public contact address is configured once as `contactEmail` in `src/_data/site.json`. It is currently **contact@actaslife.org**. Email delivery is configured separately in Cloudflare; this repository only renders the address.
 
-The deployment environment is `github-pages`; any environment protection rules still apply. The workflow grants deployment permissions only to the deploy job. Never commit `node_modules/` or `_site/`.
-
-For a different domain, update `src/_data/site.json` and the Pages domain settings. Subpath hosting requires updating root-relative links and is not included in this initial organisation-site setup.
-
-## Design and scope decisions
-
-- An editorial design uses system serif and sans-serif fonts, warm paper tones, fine rules and restrained red accents. No external image or font downloads are needed.
-- Semantic landmarks, a skip link, visible keyboard focus, responsive layouts, language markup and reduced-motion support are included. Check the experience with real users and assistive technology as content grows; this is not a formal accessibility certification.
-- Titles, descriptions, canonical URLs, Open Graph metadata, `robots.txt` and a sitemap support indexing. Example content is labelled visibly rather than presented as a real collection.
-- Interpretations live with their script. A separate data store would add complexity without a present need. Filtering, accounts, search, ratings and video embeds are deferred.
-- Script contributions use GitHub issues or pull requests and editorial review. Recorded interpretations can be submitted through the form to a configured Worker endpoint for private editorial review. Nothing is published automatically.
-- Original brief: the local project folder was empty and the remote repository did not yet exist. The repository was then created and cloned at the owner's request.
+GitHub Pages is built by `.github/workflows/pages.yml`. Its repository variables `INTERPRETATION_API_ENDPOINT` and `TURNSTILE_SITE_KEY` are public build settings. A push to main can publish Pages; no push or deployment has been made as part of this simplification. Follow [Transition.md](Transition.md) for the coordinated schema 2 production change and handling old submissions. The Worker is not deployed by the Pages workflow.
 
 ## Licences
 
-Script licences are set **per script**, in its metadata and downloadable files. The recommended licence is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); contributors must understand and agree to their chosen terms. Recordings have their own rights on their hosting platforms.
+Scripts have their own licences, separate from software and recordings. CC BY 4.0 is the suggested script licence. The AI-generated demonstration is offered under CC BY 4.0 to the extent copyright applies. Recordings keep their own terms on their hosting platforms.
 
-The sample is an AI-generated demonstration offered under CC BY 4.0 to the extent copyright applies. It contains no claim of a real writer, cast or recording.
-
-**Code licence pending the owner's decision.** No software licence is silently applied to manuscripts or recordings. Before describing the software as open source, select a code licence and add its terms, updating this README and `/licences/` together.
-
-## References
-
-- [Eleventy documentation](https://www.11ty.dev/docs/)
-- [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
-- [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/)
-
-## Turnstile
-
-The interpretation form uses Cloudflare Turnstile and connects to the local Worker during development. Production submission remains disabled unless `INTERPRETATION_API_ENDPOINT` is configured at build time (or as the GitHub repository variable of the same name). Local development uses official test keys. Set the public `TURNSTILE_SITE_KEY` repository variable before publishing a production build; without it the form cannot pass its security check. The Worker requires its own `TURNSTILE_SECRET_KEY` secret and verifies the hostname before contacting GitHub. See [Turnstile.md](Turnstile.md) for local tests, configuration and limitations. No Worker deployment is included. For the two-terminal local integration test, see [InterpretationForm.md](InterpretationForm.md#lokalt-integrationstest).
+**The code licence is still pending the owner's decision.** No software licence is silently applied to manuscripts or recordings.
