@@ -34,7 +34,7 @@ test("issue YAML round-trips through Eleventy with multiline text, no private co
     const blocks=JSON.parse(generated.stdout).map(body=>{assert.ok(body.includes("synthetic-contact@example.test"));const yaml=body.match(/(`{3,})yaml\n([\s\S]*?)\n\1/)[2];assert.ok(!yaml.includes("synthetic-contact@example.test"));assert.ok(!yaml.includes("never-publish-this"));return yaml;});
     await writeFile(path,source.replace("interpretations: []","interpretations:\n"+blocks.join("\n")));
     // Let Eleventy parse the actual issue YAML, then inspect the resulting data too.
-    await writeFile(resolve(fixture,"src/roundtrip.njk"),"---\npermalink: /roundtrip.json\n---\n{{ collections.scripts[0].data.interpretations | dump | safe }}");
+    await writeFile(resolve(fixture,"src/roundtrip.njk"),"---\npermalink: /roundtrip.json\n---\n{% for work in collections.scripts %}{% if work.data.id == 'aal-script-0001' %}{{ work.data.interpretations | dump | safe }}{% endif %}{% endfor %}");
     await execute(process.execPath,[resolve(project,"node_modules/@11ty/eleventy/cmd.cjs")],{cwd:fixture,env:{...process.env,TURNSTILE_MODE:"",TURNSTILE_SITE_KEY:"",INTERPRETATION_API_ENDPOINT:""}});
     const parsed=JSON.parse(await readFile(resolve(fixture,"_site/roundtrip.json"),"utf8"));
     assert.deepEqual(parsed,submissions.map(({interpretationId,url,description})=>({id:interpretationId,url,...(description?{description}: {})})));
