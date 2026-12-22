@@ -28,7 +28,7 @@ test("HTTP and network errors map to safe translated messages without automatic 
   await rejectsKey(submitInterpretation(LOCAL_ENDPOINT,payload,{timeout:1,fetcher:async(_url,{signal})=>new Promise((_resolve,reject)=>signal.addEventListener("abort",()=>reject(Error("timeout")),{once:true}))}),"unconfirmed");
 });
 function flow(send) {
-  let token="first-token",resets=0;const draft={url:payload.url,description:"Optional synthetic text"},events=[],sent=[];
+  let token="first-token",resets=0;const draft={url:payload.url,description:"Optional synthetic text",contactEmail:"synthetic-contact@example.test"},events=[],sent=[];
   const options={endpoint:LOCAL_ENDPOINT,script:{id:payload.scriptId},readDraft:()=>structuredClone(draft),
     challenge:{getToken:()=>token,takeToken:()=>{const current=token;token="";return current;},reset:()=>{token="";resets++;}},
     onValidation:errors=>events.push(["validation",errors]),onPending:pending=>events.push(["pending",pending]),onSuccess:id=>events.push(["success",id]),onError:key=>events.push(["error",key]),
@@ -48,6 +48,6 @@ test("invalid input and missing endpoint make no POST or token consumption", asy
   await createSubmissionController({...f.options,endpoint:""}).submit();assert.deepEqual(f.events.at(-1),["error","notConfigured"]);
 });
 test("both languages describe optional recommended text, editorial editing and an interpretation-ID receipt", async () => {
-  for(const locale of ["sv","en"]){const form=JSON.parse(await readFile(new URL("../src/_data/translations/"+locale+".json",import.meta.url))).form;assert.ok(form.messages.success.includes("{interpretationId}"));assert.ok(form.messages.submissionErrors.outdated);assert.match(form.description,/rekommenderad|recommended/);assert.match(form.descriptionHint,/redigera|edit/);assert.equal(form.email,undefined);}
+  for(const locale of ["sv","en"]){const form=JSON.parse(await readFile(new URL("../src/_data/translations/"+locale+".json",import.meta.url))).form;assert.ok(form.messages.success.includes("{interpretationId}"));assert.ok(form.messages.submissionErrors.outdated);assert.match(form.description,/rekommenderad|recommended/);assert.match(form.descriptionHint,/redigera|edit/);assert.ok(form.contactEmail);assert.match(form.contactEmailHint,/private|privata/);}
   for(const file of ["form.js","data.js","submission.js","submission-controller.js"])assert.doesNotMatch(await readFile(new URL("../src/assets/interpretations/"+file,import.meta.url),"utf8"),/console\s*\./);
 });

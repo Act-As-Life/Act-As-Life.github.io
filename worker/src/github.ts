@@ -14,14 +14,30 @@ function codeBlock(value: string, language = "text"): string {
   return fence + language + "\n" + value + "\n" + fence;
 }
 
+// JSON double-quoted scalars are YAML-compatible. Escape Unicode line separators
+// too, so no user text can introduce a physical YAML line or front-matter fence.
+function yamlString(value: string): string {
+  return JSON.stringify(value).replace(/[\u0085\u2028\u2029]/g, character => "\\u" + character.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+
+export function interpretationYaml(submission: ReceivedSubmission): string {
+  return [
+    "  - id: " + yamlString(submission.interpretationId),
+    "    url: " + yamlString(submission.url),
+    ...(submission.description ? ["    description: " + yamlString(submission.description)] : [])
+  ].join("\n");
+}
+
 export function issueBody(submission: ReceivedSubmission): string {
-  const structured = { schemaVersion: 2, interpretationId: submission.interpretationId, scriptId: submission.scriptId, url: submission.url, ...(submission.description ? { description: submission.description } : {}) };
+  const structured = { schemaVersion: 2, interpretationId: submission.interpretationId, scriptId: submission.scriptId, url: submission.url, ...(submission.description ? { description: submission.description } : {}), ...(submission.contactEmail ? { contactEmail: submission.contactEmail } : {}) };
   return [
     "# Interpretation for editorial review",
     "Interpretation ID: " + submission.interpretationId,
     "## Script", codeBlock(catalog[submission.scriptId]!.title + "\nID: " + submission.scriptId),
     "## Public recording", codeBlock(submission.url),
     ...(submission.description ? ["## Short text (edit before publication if needed)", codeBlock(submission.description)] : []),
+    ...(submission.contactEmail ? ["## Contact email (private — do not publish)", codeBlock(submission.contactEmail)] : []),
+    "## Ready-to-publish YAML", "Copy the entry below under interpretations in the script metadata. Review and edit the description before publication if needed. Never copy private contact details into the manuscript.", codeBlock(interpretationYaml(submission), "yaml"),
     "## Structured JSON (schemaVersion 2)", codeBlock(JSON.stringify(structured, null, 2), "json")
   ].join("\n\n");
 }

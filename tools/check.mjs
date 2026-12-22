@@ -47,7 +47,7 @@ for (const file of (await readdir("src/scripts")).filter(name => name.endsWith("
 }
 const sample = await readFile(resolve(root, "en/scripts/the-chair-between-us/index.html"), "utf8");
 assert.match(sample, /Example script/);
-assert.ok(!sample.includes('class="interpretation-card"'), "No invented recording entries");
+for (const [, card] of sample.matchAll(/<article class="interpretation-card">([\s\S]*?)<\/article>/g)) assert.match(card, /href="https:\/\//, "Every interpretation needs a real HTTPS link");
 
 const pdf = await readFile(resolve(root, "downloads/the-chair-between-us.pdf"));
 assert.ok(pdf.subarray(0, 5).toString() === "%PDF-", "Download must be a PDF");
@@ -60,8 +60,10 @@ for (const { code } of languages) {
   assert.ok(form.includes('data-turnstile-site-key="' + turnstileConfig().siteKey + '"'), "Configured Turnstile key missing from generated HTML");
   assert.ok(form.includes('data-submission-endpoint="' + submissionConfig().endpoint + '"'), "Configured submission endpoint missing from HTML");
   assert.ok(form.includes('data-script-id="aal-script-0001"'), "Form must retain the permanent script ID");
-  assert.ok(!form.includes('type="email"') && !form.includes('type="checkbox"') && !form.includes("data-credit-rows"), "Form must not collect contact or structured personal details");
-  assert.ok(!/id="(?:interpretation-title|interpretation-languages|contact-email|credits)"/.test(form), "Obsolete structured fields must not return");
+  assert.ok(!form.includes('type="checkbox"') && !form.includes("data-credit-rows"), "Form must not collect structured credits or consents");
+  assert.match(form, /id="contact-email"[^>]*type="email"[^>]*maxlength="254"/);
+  assert.doesNotMatch(form.match(/<input id="contact-email"[^>]*>/)[0], /\brequired\b/);
+  assert.ok(!/id="(?:interpretation-title|interpretation-languages|credits)"/.test(form), "Obsolete structured fields must not return");
   assert.ok(form.includes('maxlength="1000"'), "Optional text limit missing");
   assert.ok(form.includes('mailto:' + site.contactEmail), "Public contact address missing");
   assert.ok(form.includes('type="module" src="/assets/interpretations/form.js"'), "Form controller missing");

@@ -5,9 +5,9 @@ Det manuella lokala integrationstestet är godkänt. Kontaktadressen contact@act
 ## Senare produktionsbyte
 
 1. Verifiera lokalt med syntetiska uppgifter enligt formulär- och Worker-guiderna. Kontrollera båda språken och mottagning med/utan text.
-2. Efter separat godkännande: driftsätt först Workern som bara accepterar schemaVersion 2. Schema 1 och okända versioner ger 409, före Turnstile eller GitHub. Inga gamla kontaktförande payloads sparas efter backendbytet.
+2. Efter separat godkännande: driftsätt först Workern som bara accepterar schemaVersion 2. Schema 1 och okända versioner ger 409, före Turnstile eller GitHub. Den gamla strukturerade modellen avvisas. Den senare frivilliga utökningen `contactEmail` i schema 2 lagras endast privat och ingår inte i publik YAML.
 3. Publicera sedan webbplatsen med det nya formuläret, riktig Site Key och `INTERPRETATION_API_ENDPOINT` för produktions-API:t. Gamla öppna flikar behöver laddas om; ingen permanent kompatibilitet med det gamla schemat finns.
-4. Gör en tydligt syntetisk kontrollinskickning och följ den i det privata repositoryt och Editorial workflow. Den ska bara innehålla manusreferens, tolknings-ID, länk och eventuell text. Kvitto och ärende ska ha samma ID.
+4. Gör en tydligt syntetisk kontrollinskickning och följ den i det privata repositoryt och Editorial workflow. Kontrollera manusreferens, tolknings-ID, länk, eventuell text och eventuell separat privat kontaktadress. Publik YAML får bara innehålla id, url och eventuell description. Kvitto och ärende ska ha samma ID.
 5. Om bytet misslyckas: pausa inskickning hellre än att återaktivera det gamla kontaktinsamlande schemat. Det nya formuläret är spärrat om endpoint saknas.
 
 GitHub Pages kan publiceras av push till main. Därför har ingen sådan push gjorts här. Workern driftsätts separat, inte av Pages-workflowen. E-postmottagning för contact@actaslife.org konfigureras separat i Cloudflare; webbplatsen visar bara adressen.
@@ -48,7 +48,7 @@ När Pages-publiceringen är klar: prova det nya formuläret på svenska och eng
 
 ## Äldre inskickningar
 
-Ingen migrering, borttagning eller redigering av äldre ärenden körs av den nya koden. Den nya Workern kan bara skapa nya issues. Redaktionell granskning och publicering är manuella.
+Ingen migrering, borttagning eller redigering av äldre ärenden körs av den nya koden. Den nya Workern kan bara skapa nya issues. Redaktionell granskning och publicering är manuella; följ checklistan i [PublicData.md](PublicData.md). Den nya frivilliga kontaktadressen ligger kvar privat och får inte kopieras till manusfilen.
 
 Gå igenom tidigare material som en separat beslutad städning:
 

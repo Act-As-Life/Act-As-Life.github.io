@@ -38,7 +38,7 @@ if (form) {
   function showFeedback(message) { feedback.textContent = message; feedback.hidden = false; feedback.focus(); }
   const submission = createSubmissionController({
     endpoint, script: { id: form.dataset.scriptId }, challenge,
-    readDraft: () => ({ url: form.querySelector("#recording-url").value, description: form.querySelector("#interpretation-description").value }),
+    readDraft: () => ({ url: form.querySelector("#recording-url").value, description: form.querySelector("#interpretation-description").value, contactEmail: form.querySelector("#contact-email").value }),
     onValidation(errors) { if (errors.length) showErrors(errors); else clearErrors(); },
     onPending(pending) {
       fields.disabled = pending || !endpoint; form.setAttribute("aria-busy", String(pending));

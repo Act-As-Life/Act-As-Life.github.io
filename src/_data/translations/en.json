@@ -209,7 +209,8 @@
         "video": "Enter a link to the recording.",
         "videoFormat": "Enter a full HTTPS link without login details, using no more than 2048 characters.",
         "descriptionLength": "The text must be no more than 1,000 characters.",
-        "turnstile": "Complete the security check. If it has expired, try it again."
+        "turnstile": "Complete the security check. If it has expired, try it again.",
+        "contactEmail": "Enter a valid email address using no more than 254 characters, or leave this field empty."
       },
       "turnstile": {
         "loading": "The security check is loading.",
@@ -229,6 +230,8 @@
         "unconfirmed": "We could not confirm the submission. It may still have been received. Your details are still here. Contact us if you are unsure before trying again with a fresh security check.",
         "outdated": "This form needs updating. Reload the page before trying again."
       }
-    }
+    },
+    "contactEmail": "Contact email",
+    "contactEmailHint": "Optional. For questions from the editors about your interpretation. The address is kept in the private review issue and is not published."
   }
 }

@@ -46,15 +46,18 @@ npm run dev
   "scriptId": "aal-script-0001",
   "url": "https://video.example.test/recording",
   "description": "Syntetiska testuppgifter.",
+  "contactEmail": "synthetic-contact@example.test",
   "turnstileToken": "XXXX.DUMMY.TOKEN.XXXX"
 }
 ```
 
-Endast dessa fält godtas. `description` är frivillig, högst 1 000 tecken och utelämnas vid lagring om den är tom. `url` kräver HTTPS, högst 2048 tecken och inga inbäddade inloggningsuppgifter. Manus-ID måste finnas i `src/script-catalog.json`. Uppdatera den lilla katalogen när nya manus läggs till. Inspelningens offentliga åtkomst kontrolleras manuellt; Workern hämtar inte inskickade länkar.
+Endast dessa fält godtas. `contactEmail` är frivillig, valideras som e-postadress med högst 254 tecken och utelämnas när den är tom. Det är en bakåtkompatibel utökning av schemaVersion 2. Adressen finns bara i ärendets tydligt privata kontaktsektion och kompletta JSON, aldrig i YAML-blocket, kvittot eller loggar. `description` är frivillig, högst 1 000 tecken och utelämnas vid lagring om den är tom. `url` kräver HTTPS, högst 2048 tecken och inga inbäddade inloggningsuppgifter. Manus-ID måste finnas i `src/script-catalog.json`. Uppdatera den lilla katalogen när nya manus läggs till. Inspelningens offentliga åtkomst kontrolleras manuellt; Workern hämtar inte inskickade länkar.
 
 Storleksgränsen för request och genererat issue är 16 KiB. Samtliga requestfält kontrolleras före Siteverify. Verifieringen måste lyckas innan GitHub anropas. GitHub-repositoryt måste bekräftas privat med Issues aktiverat. Omdirigeringar följs inte och tokenen vidarebefordras aldrig till ett redirect-mål.
 
-HTTP 201 returnerar bara `interpretationId`, med formatet `aal-interpretation-<uuid-v4>`. Samma ID finns i ärendets läsbara innehåll och JSON. Ärendet lagrar bara schemaVersion, tolknings-ID, manus-ID, länk och eventuell text. Turnstile-token, e-post, medverkanslistor, titel, språk och datum samlas inte in. GitHubs befintliga ärendetid räcker som teknisk mottagningstid.
+HTTP 201 returnerar bara `interpretationId`, med formatet `aal-interpretation-<uuid-v4>`. Samma ID finns i ärendets läsbara innehåll och JSON. Ärendet behåller läsbar information och strukturerad JSON med schemaVersion, tolknings-ID, manus-ID, länk, eventuell text och eventuell privat kontaktadress. Sektionen **Ready-to-publish YAML** innehåller enbart den publika tolkningsposten: `id`, `url` och eventuell `description`. Turnstile-token, medverkanslistor, tolkningstitel, språk och datum lagras inte. GitHubs befintliga ärendetid räcker som teknisk mottagningstid.
+
+YAML-strängar är dubbelciterade och escaped utan nya beroenden. Radbrytningar skrivs som `\n` och återställs till verkliga radbrytningar när Eleventy läser metadata. Citattecken, omvända snedstreck, Unicode-radseparatorer, kolon och Markdown-kodstaket kan därför inte skapa nya YAML-fält eller avsluta kodblocket. Se [PublicData.md](../PublicData.md) för manuell publicering och redaktionell redigering.
 
 ## Manuellt API-test
 

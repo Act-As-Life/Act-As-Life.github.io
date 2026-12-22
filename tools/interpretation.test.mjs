@@ -16,9 +16,15 @@ test("text has a matching 1000-character client limit", () => {
   assert.ok(validateInterpretation({ ...valid(), description: "a".repeat(1001) }, script).some(error => error.key === "descriptionLength"));
 });
 test("payload uses an explicit allowlist and omits blank optional text", () => {
-  const draft = { ...valid(), email: "synthetic@example.test", credits: [{ name: "Fixture" }], title: "Unused", description: "  " };
+  const draft = { ...valid(), email: "ignored@example.test", contactEmail: "  synthetic@example.test  ", credits: [{ name: "Fixture" }], title: "Unused", description: "  " };
   const before = structuredClone(draft);
-  assert.deepEqual(buildInterpretationData(draft, script, "test-token"), { schemaVersion: 2, scriptId: script.id, url: draft.url, turnstileToken: "test-token" });
+  assert.deepEqual(buildInterpretationData(draft, script, "test-token"), { schemaVersion: 2, scriptId: script.id, url: draft.url, contactEmail: "synthetic@example.test", turnstileToken: "test-token" });
   assert.deepEqual(draft, before);
   assert.equal(buildInterpretationData({ ...valid(), description: "  A reading.  " }, script, "test-token").description, "A reading.");
+});
+
+test("contact email is optional, validated and explicitly selected for the private payload", () => {
+  for (const contactEmail of [undefined, "", "  ", "synthetic+tag@example.test"]) assert.deepEqual(validateInterpretation({...valid(),contactEmail},script),[]);
+  for (const contactEmail of [null, {}, "not-an-address", "a@example.test\nBcc: other@example.test", "a".repeat(255)+"@example.test"]) assert.ok(validateInterpretation({...valid(),contactEmail},script).some(error=>error.key==="contactEmail"));
+  for (const contactEmail of [undefined,"","  "]) assert.equal(Object.hasOwn(buildInterpretationData({...valid(),contactEmail},script,"test-token"),"contactEmail"),false);
 });

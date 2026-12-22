@@ -7,7 +7,7 @@ export interface Env {
   GITHUB_REPO?: string;
   ALLOWED_ORIGINS?: string;
 }
-export interface Submission { schemaVersion: 2; scriptId: string; url: string; description?: string }
+export interface Submission { schemaVersion: 2; scriptId: string; url: string; description?: string; contactEmail?: string }
 export interface ReceivedSubmission extends Submission { interpretationId: string }
 export const MAX_REQUEST_BYTES = 16 * 1024;
 export const MAX_ISSUE_BYTES = 16 * 1024;

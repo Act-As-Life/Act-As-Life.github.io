@@ -208,7 +208,8 @@
         "video": "Ange en länk till inspelningen.",
         "videoFormat": "Ange en fullständig HTTPS-länk utan inloggningsuppgifter, med högst 2048 tecken.",
         "descriptionLength": "Texten får vara högst 1 000 tecken.",
-        "turnstile": "Slutför säkerhetskontrollen. Om den har gått ut behöver du göra om den."
+        "turnstile": "Slutför säkerhetskontrollen. Om den har gått ut behöver du göra om den.",
+        "contactEmail": "Ange en giltig e-postadress med högst 254 tecken, eller lämna fältet tomt."
       },
       "turnstile": {
         "loading": "Säkerhetskontrollen laddas.",
@@ -228,6 +229,8 @@
         "unconfirmed": "Vi kunde inte bekräfta inskickningen. Bidraget kan ändå ha tagits emot. Dina uppgifter finns kvar. Kontakta oss om du är osäker innan du försöker igen med en ny säkerhetskontroll.",
         "outdated": "Formuläret behöver uppdateras. Ladda om sidan innan du försöker igen."
       }
-    }
+    },
+    "contactEmail": "kontakt email",
+    "contactEmailHint": "Frivilligt. Om redaktionen behöver kontakta dig om tolkningen. Adressen sparas i det privata granskningsärendet och publiceras inte."
   }
 }

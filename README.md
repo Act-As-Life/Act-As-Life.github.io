@@ -28,17 +28,17 @@ Eleventy is the only direct website dependency. Markdown and structured front ma
 4. Write the script body in Markdown and start with `interpretations: []`.
 5. Run `npm run check` and inspect the pages and downloads locally.
 
-The Chair Between Us is clearly marked as an AI-generated example. It has no recorded interpretations. Do not copy its `example: true` flag to a real script.
+The Chair Between Us is clearly marked as an AI-generated example. Recorded interpretations are added manually after review. Do not copy its `example: true` flag to a real script.
 
 ## Receive and review interpretations
 
-The form collects only an HTTPS recording link and optional text of at most 1,000 characters. Text is recommended; contributors may mention participants themselves. Recordings must be publicly accessible. Editors may edit the text. No contact address, participant list, roles, recording title, language or publication date is requested.
+The form collects only an HTTPS recording link and optional text of at most 1,000 characters. Text is recommended; contributors may mention participants themselves. Recordings must be publicly accessible. Editors may edit the text. An optional contact email is kept only in the private review issue and its structured JSON, for editorial questions. It is never included in public interpretation metadata or the ready-to-publish YAML. No participant list, roles, recording title, language or publication date is requested.
 
 The Worker assigns a permanent `aal-interpretation-<uuid-v4>` ID and shows it in the receipt. Turnstile tokens are verified before GitHub is contacted and are never saved in issues. The Worker accepts only schemaVersion 2 and rejects old or unknown fields.
 
 Review submissions manually in the private Act-As-Life/submissions repository through the organisation's **Editorial workflow** Project, number 1. Its **Status** field is the only source of review status. Labels are not used for approval. Nothing is published automatically.
 
-After approval, edit the relevant script's `interpretations` list manually:
+After approval, copy the **Ready-to-publish YAML** block from the private issue into the relevant script's `interpretations` list. Review and edit the description if needed, while preserving the YAML quoting and the interpretation ID. Never copy the private contact section or the complete submission JSON. For example:
 
 ```yaml
 interpretations:
@@ -47,7 +47,7 @@ interpretations:
     description: "[Optional, reviewed text; maximum 1,000 characters]"
 ```
 
-Replace the placeholders with reviewed information. Preserve the Worker's ID. Omit `description` when no text is needed. The script association comes from the containing manuscript, so no additional script reference is needed in the public entry. Run `npm run check`; confirm the recording is public in a browser. Mark the Project item Published only after the website change is actually published. See [PublicData.md](PublicData.md).
+Replace the placeholders with reviewed information. Preserve the Worker's ID. Omit `description` when no text is needed. The script association comes from the containing manuscript, so no additional script reference is needed in the public entry. Run `npm run check`; confirm the recording is public in a browser. Mark the Project item Published only after the website change is actually published. See [PublicData.md](PublicData.md) for the full manual publishing checklist.
 
 ## Test the whole submission flow
 

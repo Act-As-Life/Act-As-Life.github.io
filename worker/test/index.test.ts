@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createWorker } from "../src/index.ts";
 import { validateSubmission } from "../src/validation.ts";
-import { issueBody } from "../src/github.ts";
+import { issueBody, interpretationYaml } from "../src/github.ts";
 import { SITEVERIFY_URL } from "../src/turnstile.ts";
 import { safeException, safeGitHubMessage, readGitHubErrorMessage } from "../src/diagnostics.ts";
 import type { GitHubDiagnostic } from "../src/diagnostics.ts";
@@ -135,4 +135,34 @@ test("diagnostics keep useful allowlisted messages without raw server text or ex
 
 test("separate accepted submissions get distinct permanent IDs",async()=>{
   const h=harness();const first=await (await h.worker.fetch(request(),env)).json() as {interpretationId:string},second=await (await h.worker.fetch(request(),env)).json() as {interpretationId:string};assert.notEqual(first.interpretationId,second.interpretationId);
+});
+
+test("ready-to-publish YAML selects only public fields and preserves strings including multiline text",()=>{
+  const value:ReceivedSubmission={schemaVersion:2,interpretationId:"aal-interpretation-04f7ed88-64ee-494b-bf6b-bc5cae972a7a",scriptId:fixture.scriptId,url:fixture.url};
+  for(const description of [undefined,"","A reading: yes # text","Quotes \" and backslash \\","First line\n\nSecond line\r\n---\ninterpretations: []","Tab\tÅäö 🎭","NEL\u0085LS\u2028PS\u2029",String.fromCharCode(96).repeat(5)]){
+    const input=Object.assign({...value,description},{email:"synthetic-contact@example.test",privateContact:{email:"nested@example.test"},turnstileToken:"never-export-this"});
+    const yaml=interpretationYaml(input),lines=yaml.split("\n");
+    assert.equal(lines.length,description?3:2);
+    assert.equal(JSON.parse(lines[0]!.slice("  - id: ".length)),value.interpretationId);
+    assert.equal(JSON.parse(lines[1]!.slice("    url: ".length)),value.url);
+    if(description)assert.equal(JSON.parse(lines[2]!.slice("    description: ".length)),description);
+    for(const privateValue of ["synthetic-contact@example.test","nested@example.test","never-export-this","schemaVersion","scriptId"])assert.ok(!yaml.includes(privateValue));
+    assert.doesNotMatch(yaml,/[\u0085\u2028\u2029]/);
+    assert.ok(issueBody(input).includes("## Ready-to-publish YAML"));
+  }
+});
+
+test("optional contact email is private, validated before external calls and excluded from YAML and receipts",async()=>{
+  const contactEmail="synthetic-contact@example.test";
+  const h=harness(),response=await h.worker.fetch(request({...fixture,contactEmail:"  "+contactEmail+"  "}),env);
+  assert.equal(response.status,201);const receipt=await response.json();assert.deepEqual(Object.keys(receipt as object),["interpretationId"]);
+  const issue=JSON.parse(String(h.calls[2]!.init?.body)) as {body:string};
+  assert.ok(issue.body.includes("## Contact email (private — do not publish)"));
+  const saved=JSON.parse(issue.body.split("Structured JSON (schemaVersion 2)\n\n")[1]!.split("\n").slice(1,-1).join("\n"));
+  assert.equal(saved.contactEmail,contactEmail);
+  const yaml=issue.body.split("## Ready-to-publish YAML")[1]!.split("## Structured JSON")[0]!;assert.ok(!yaml.includes(contactEmail));assert.ok(!yaml.includes("contactEmail"));
+  assert.ok(!JSON.stringify(h.logs).includes(contactEmail));assert.ok(!JSON.stringify(receipt).includes(contactEmail));
+  for(const contactEmail of [undefined,"","  "]){const result=validateSubmission({...fixture,contactEmail});assert.ok(result.ok);if(result.ok)assert.equal(Object.hasOwn(result.value,"contactEmail"),false);}
+  for(const contactEmail of [null,{},[],"bad","a@example.test\nBcc: other@example.test","a".repeat(255)+"@example.test"]){const rejected=harness(),response=await rejected.worker.fetch(request({...fixture,contactEmail}),env);assert.equal(response.status,422);assert.equal(rejected.calls.length,0);assert.deepEqual(await response.json(),{error:{code:"validation_failed",fields:["contactEmail"]}});}
+  for(const options of [{issueStatus:500},{failAt:"github" as const}]){const failed=harness(options),response=await failed.worker.fetch(request({...fixture,contactEmail}),env);assert.equal(response.status,502);assert.ok(!(JSON.stringify(failed.logs)+await response.text()).includes(contactEmail));}
 });
