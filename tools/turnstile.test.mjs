@@ -72,9 +72,9 @@ test("missing configuration and failed API loading cannot mint a token", async (
 });
 
 test("schemaVersion 2 carries a separate token with only link, optional text and script ID", () => {
-  const payload = buildInterpretationData({ url: "https://video.example.test/1", description: "" }, { id: "aal-script-0001" }, "private-turnstile-token");
+  const payload = buildInterpretationData({ url: "https://video.example.test/1", description: "" }, { id: "aal-script-test" }, "private-turnstile-token");
   assert.deepEqual(Object.keys(payload).sort(), ["schemaVersion", "scriptId", "turnstileToken", "url"]);
   assert.equal(payload.schemaVersion, 2);
   assert.equal(payload.turnstileToken, "private-turnstile-token");
-  assert.throws(() => buildInterpretationData({ url: "https://video.example.test/1", description: "" }, { id: "aal-script-0001" }, ""));
+  assert.throws(() => buildInterpretationData({ url: "https://video.example.test/1", description: "" }, { id: "aal-script-test" }, ""));
 });

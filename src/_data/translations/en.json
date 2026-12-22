@@ -65,7 +65,6 @@
     "libraryLabel": "In the library",
     "libraryTitle": "Scripts",
     "allScripts": "All scripts",
-    "example": "Read a script here or download it. Example scripts are marked.",
     "contributeLabel": "Contribute",
     "shareFirst": "Share",
     "shareSecond": "a script",
@@ -86,7 +85,8 @@
         "title": "Share a recording",
         "text": "Post your recording on YouTube or Vimeo and link to the script. Send in the video link to have it listed on the script’s page."
       }
-    ]
+    ],
+    "libraryIntro": "Each script page contains the text, downloads and links to recorded interpretations."
   },
   "library": {
     "eyebrow": "Open Scripts",
@@ -94,7 +94,6 @@
     "second": "library",
     "intro": "Read a script online or download it as a PDF. An editable version is included when available. You’ll find the language, number of roles and approximate running time below.",
     "count": "Scripts listed:",
-    "example": "Includes an example script",
     "share": "Have a script you’d like to share?",
     "send": "Here’s how to send it in"
   },
@@ -132,9 +131,7 @@
       "<h2>Recordings</h2>",
       "<p>A script’s licence doesn’t automatically apply to a recording of it. Check the video’s own terms before reusing its picture, sound or other material. Recordings are hosted on external sites.</p>",
       "<h2>Website code</h2>",
-      "<p>A licence for the website’s code hasn’t been chosen yet. The code is published on GitHub, but that alone doesn’t give permission to reuse it. Script licences don’t cover the code. The repository’s README lists the current status.</p>",
-      "<h2>The example script</h2>",
-      "<p>The example was generated with AI to show how the site works. It is offered under CC BY 4.0 to the extent copyright applies.</p>"
+      "<p>A licence for the website’s code hasn’t been chosen yet. The code is published on GitHub, but that alone doesn’t give permission to reuse it. Script licences don’t cover the code. The repository’s README lists the current status.</p>"
     ]
   },
   "notFound": {
@@ -146,7 +143,6 @@
     "home": "the home page"
   },
   "card": {
-    "example": "Example script",
     "script": "Script",
     "details": "Script details",
     "role": "role",
@@ -157,8 +153,6 @@
     "readLabel": "Read"
   },
   "script": {
-    "example": "Example script.",
-    "notice": "This script was generated with AI to show how the site works.",
     "info": "Script information",
     "language": "Original language",
     "roles": "Roles",
@@ -177,7 +171,6 @@
     "recordings": "Recorded interpretations",
     "send": "Share your interpretation",
     "watchInfo": "Watch recordings on the sites where they were uploaded. Check the video’s own terms before reusing it.",
-    "exampleAuthor": "Act As Life — AI-generated example",
     "watch": "Watch interpretation",
     "empty": "No recordings have been added yet."
   },

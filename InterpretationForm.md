@@ -24,7 +24,7 @@ npm run check
 npm start
 ```
 
-Öppna `http://localhost:8080/sv/scripts/the-chair-between-us/share/` eller motsvarande `/en/`. Lokal CORS tillåter både localhost:8080 och 127.0.0.1:8080. `npm start` väljer den lokala Worker-endpointen och officiell Turnstile-testnyckel automatiskt. Se [worker/README.md](worker/README.md) för secrets och [Turnstile.md](Turnstile.md) för testnycklar.
+Öppna `http://localhost:8080/sv/scripts/lararrummet/share/` eller motsvarande `/en/`. Lokal CORS tillåter både localhost:8080 och 127.0.0.1:8080. `npm start` väljer den lokala Worker-endpointen och officiell Turnstile-testnyckel automatiskt. Se [worker/README.md](worker/README.md) för secrets och [Turnstile.md](Turnstile.md) för testnycklar.
 
 Ett manuellt godkänt anrop med en riktig GitHub-token skapar ett **riktigt privat testärende**, även när Workern körs lokalt. Använd syntetiska uppgifter. Automatiserade tester mockar externa API:er och skapar inga ärenden.
 
@@ -35,7 +35,7 @@ Prova länk med och utan text/kontaktadress, ogiltig e-postadress, tom länk, HT
 ```json
 {
   "schemaVersion": 2,
-  "scriptId": "aal-script-0001",
+  "scriptId": "aal-script-0002",
   "url": "https://video.example.test/recording",
   "description": "Syntetisk testtext.",
   "contactEmail": "synthetic-contact@example.test",

@@ -5,7 +5,7 @@ import { submissionConfig, LOCAL_ENDPOINT } from "./submission-config.mjs";
 import { submitInterpretation, SubmissionError } from "../src/assets/interpretations/submission.js";
 import { createSubmissionController } from "../src/assets/interpretations/submission-controller.js";
 const id = "aal-interpretation-b48d37c0-61a6-4c0e-afdc-7a41d9b03624";
-const payload = { schemaVersion: 2, scriptId: "aal-script-0001", url: "https://video.example.test/1", turnstileToken: "private-test-token" };
+const payload = { schemaVersion: 2, scriptId: "aal-script-test", url: "https://video.example.test/1", turnstileToken: "private-test-token" };
 const reply = (status, data) => Response.json(data, { status });
 const rejectsKey = (promise, key) => assert.rejects(promise, error => error instanceof SubmissionError && error.key === key);
 test("endpoint defaults locally only for development; unconfigured production stays blocked", () => {

@@ -1,7 +1,7 @@
 <article class="script-card">
-  <div class="card-label"><span>{% if script.data.example %}{{ t.card.example }}{% else %}{{ t.card.script }}{% endif %}</span><span>{{ script.data.scriptLanguage | languageName(locale, script.data.languageName) }}</span></div>
+  <div class="card-label"><span>{{ t.card.script }}</span><span>{{ script.data.scriptLanguage | languageName(locale, script.data.languageName) }}</span></div>
   <h3 lang="{{ script.data.scriptLanguage }}"><a href="{{ ('scripts/' + script.fileSlug + '/') | localizedUrl(locale) }}">{{ script.data.title }}</a></h3>
-  <p class="byline"{% if not script.data.example %} lang="{{ script.data.scriptLanguage }}"{% endif %}>{% if script.data.example %}{{ t.script.exampleAuthor }}{% else %}{{ script.data.author }}{% endif %}</p>
+  <p class="byline" lang="{{ script.data.scriptLanguage }}">{{ script.data.author }}</p>
   <p lang="{{ script.data.scriptLanguage }}">{{ script.data.description }}</p>
   <ul class="inline-meta" aria-label="{{ t.card.details }}"><li lang="{{ script.data.scriptLanguage }}">{{ script.data.genre }}</li><li>{{ script.data.roles }} {% if script.data.roles == 1 %}{{ t.card.role }}{% else %}{{ t.card.roles }}{% endif %}</li><li>{{ t.card.about }} {{ script.data.durationMinutes }} {{ t.card.minutes }}</li></ul>
   <div class="card-end"><span>{{ script.data.licence.name }}</span><a href="{{ ('scripts/' + script.fileSlug + '/') | localizedUrl(locale) }}" aria-label="{{ t.card.readLabel }} {{ script.data.title }}">{{ t.card.read }} <span aria-hidden="true">↗</span></a></div>

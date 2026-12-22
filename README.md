@@ -22,13 +22,13 @@ Eleventy is the only direct website dependency. Markdown and structured front ma
 
 ## Add a script
 
-1. Add a Markdown file in `src/scripts/`, using the existing script as a structural example.
+1. Add a Markdown file in `src/scripts/`, using an existing script as a starting point.
 2. Set a unique permanent `id`, title, author, description, `scriptLanguage`, `languageName`, genre, positive `roles` and `durationMinutes`. Do not change the ID when a title or filename changes.
 3. Set the script's `licence.name` and HTTPS `licence.url`. Put downloadable files under `src/downloads/`; include a PDF and optionally an editable file. List each download's label and root-relative URL.
 4. Write the script body in Markdown and start with `interpretations: []`.
 5. Run `npm run check` and inspect the pages and downloads locally.
 
-The Chair Between Us is clearly marked as an AI-generated example. Recorded interpretations are added manually after review. Do not copy its `example: true` flag to a real script.
+Recorded interpretations are added manually after review. See [AGENTS.md](AGENTS.md) for the publication routine used by coding assistants.
 
 ## Receive and review manuscripts
 
@@ -69,6 +69,6 @@ GitHub Pages is built by `.github/workflows/pages.yml`. Its repository variables
 
 ## Licences
 
-Scripts have their own licences, separate from software and recordings. CC BY 4.0 is the suggested script licence. The AI-generated demonstration is offered under CC BY 4.0 to the extent copyright applies. Recordings keep their own terms on their hosting platforms.
+Scripts have their own licences, separate from software and recordings. CC BY 4.0 is the suggested script licence. Recordings keep their own terms on their hosting platforms.
 
 **The code licence is still pending the owner's decision.** No software licence is silently applied to manuscripts or recordings.

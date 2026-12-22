@@ -10,6 +10,6 @@ pagination:
 permalink: "/{{ variant.prefix }}scripts/"
 ---
 <header class="page-heading"><p class="eyebrow">{{ t.library.eyebrow }}</p><h1>{{ t.library.first }}<br><em>{{ t.library.second }}</em></h1><p>{{ t.library.intro }}</p></header>
-<div class="library-bar"><span>{{ t.library.count }} {{ collections.scripts | length }}</span><span>{{ t.library.example }}</span></div>
+<div class="library-bar"><span>{{ t.library.count }} {{ collections.scripts | length }}</span></div>
 <div class="cards">{% for script in collections.scripts %}{% include "card.njk" %}{% endfor %}</div>
 <p class="closing-note">{{ t.library.share }} <a href="{{ 'contribute/' | localizedUrl(locale) }}">{{ t.library.send }} ↗</a></p>

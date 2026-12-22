@@ -17,7 +17,7 @@ Texten är frivillig men rekommenderad. Bidragsgivaren kan själv nämna medverk
 
 Bygget avvisar saknade/felaktiga ID:n, dubbla tolknings-ID:n inom eller mellan manus, länkar utan HTTPS eller med inbäddade inloggningsuppgifter, text över 1 000 tecken och alla andra metadatafält. ID-formatet är `aal-interpretation-<uuid-v4>` med små bokstäver. Manusens ID:n kontrolleras också för unikhet. Språkversionerna delar samma innehåll och identiteter.
 
-Inga personregister, credits, roller, tolkningstitlar, språkkoder eller publiceringsdatum ska läggas till. Manusens egna metadata och originalspråk är oförändrade. Lägg inte till tomma exempelposter utan videolänk.
+Inga personregister, credits, roller, tolkningstitlar, språkkoder eller publiceringsdatum ska läggas till. Manusens egna metadata och originalspråk är oförändrade. Varje tolkningspost ska ha en videolänk.
 
 Kontaktadressen från formuläret hör bara hemma i det privata granskningsärendet. `contactEmail` är inte ett tillåtet publikt fält och exporteras inte i YAML-blocket.
 

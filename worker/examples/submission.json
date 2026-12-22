@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "scriptId": "aal-script-0001",
+  "scriptId": "aal-script-0002",
   "url": "https://video.example.test/rehearsal",
   "description": "Enbart syntetiska testuppgifter. Ingen verklig inspelning.",
   "turnstileToken": "XXXX.DUMMY.TOKEN.XXXX"

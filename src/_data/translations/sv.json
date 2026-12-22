@@ -65,7 +65,6 @@
     "libraryLabel": "I biblioteket",
     "libraryTitle": "Manus",
     "allScripts": "Alla manus",
-    "example": "Läs ett manus här på sidan eller ladda ner det. Exempelmanus är särskilt markerade.",
     "contributeLabel": "Bidra",
     "shareFirst": "Dela",
     "shareSecond": "ett manus",
@@ -86,7 +85,8 @@
         "title": "Dela en inspelning",
         "text": "Lägg upp inspelningen på YouTube eller Vimeo och länka till manuset. Skicka in videolänken så att den kan läggas till på manussidan."
       }
-    ]
+    ],
+    "libraryIntro": "På manussidorna finns text, nedladdningar och länkar till inspelade tolkningar."
   },
   "library": {
     "eyebrow": "Open Scripts",
@@ -94,7 +94,6 @@
     "second": "att arbeta med",
     "intro": "Läs ett manus här på sidan eller ladda ner det som PDF. Om det finns en redigerbar version kan du ladda ner den också. Nedan ser du språk, antal roller och ungefärlig speltid.",
     "count": "Antal manus:",
-    "example": "Innehåller ett exempelmanus",
     "share": "Har du ett manus du vill dela?",
     "send": "Så skickar du in det"
   },
@@ -131,9 +130,7 @@
       "<h2>Inspelningar</h2>",
       "<p>Manusets licens gäller inte automatiskt för en inspelning. Kontrollera videons egna villkor innan du återanvänder bild, ljud eller annat material från den. Inspelningarna ligger på externa webbplatser.</p>",
       "<h2>Webbplatsens kod</h2>",
-      "<p>Någon licens för webbplatsens kod har inte valts ännu. Koden finns på GitHub, men det ger i sig inte tillstånd att återanvända den. Manusens licenser gäller inte för koden. Aktuell information finns i repositoryts README.</p>",
-      "<h2>Exempelmanuset</h2>",
-      "<p>Exempelmanuset har genererats med AI för att visa hur webbplatsen fungerar. Det erbjuds med CC BY 4.0 i den mån upphovsrätt gäller.</p>"
+      "<p>Någon licens för webbplatsens kod har inte valts ännu. Koden finns på GitHub, men det ger i sig inte tillstånd att återanvända den. Manusens licenser gäller inte för koden. Aktuell information finns i repositoryts README.</p>"
     ]
   },
   "notFound": {
@@ -145,7 +142,6 @@
     "home": "startsidan"
   },
   "card": {
-    "example": "Exempelmanus",
     "script": "Manus",
     "details": "Om manuset",
     "role": "roll",
@@ -156,8 +152,6 @@
     "readLabel": "Läs"
   },
   "script": {
-    "example": "Exempelmanus.",
-    "notice": "Det här manuset är AI-genererat för att visa hur webbplatsen fungerar.",
     "info": "Om manuset",
     "language": "Originalspråk",
     "roles": "Roller",
@@ -176,7 +170,6 @@
     "recordings": "Inspelade tolkningar",
     "send": "Dela din tolkning",
     "watchInfo": "Se inspelningarna där de har laddats upp. Läs videons egna villkor innan du återanvänder den.",
-    "exampleAuthor": "Act As Life — AI-genererat exempel",
     "watch": "Se tolkningen",
     "empty": "Inga inspelningar har lagts till ännu."
   },

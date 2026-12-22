@@ -7,6 +7,8 @@ import { resolve, dirname, relative, sep } from "node:path";
 const root = resolve("_site");
 const languages = JSON.parse(await readFile("src/_data/languages.json", "utf8"));
 const site = JSON.parse(await readFile("src/_data/site.json", "utf8"));
+const catalog = JSON.parse(await readFile("worker/src/script-catalog.json", "utf8"));
+const scriptFiles = (await readdir("src/scripts")).filter(name => name.endsWith(".md"));
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   return (await Promise.all(entries.map(item => item.isDirectory() ? walk(resolve(dir, item.name)) : resolve(dir, item.name)))).flat();
@@ -35,7 +37,7 @@ for (const path of html) {
     if (fragment && target.endsWith(".html")) assert.ok((await readFile(target, "utf8")).includes('id="' + fragment + '"'), "Missing anchor: " + value);
   }
 }
-for (const file of (await readdir("src/scripts")).filter(name => name.endsWith(".md"))) {
+for (const file of scriptFiles) {
   const slug = file.slice(0, -3);
   const original = await readFile(resolve(root, "en", "scripts", slug, "index.html"), "utf8");
   const body = text => text.match(/<article class="script-text" lang="([^"]+)">([\s\S]*?)<\/article>/)?.slice(1);
@@ -45,30 +47,34 @@ for (const file of (await readdir("src/scripts")).filter(name => name.endsWith("
     assert.deepEqual(body(localized), body(original), "Script text or original language changed: " + code + "/" + slug);
   }
 }
-const sample = await readFile(resolve(root, "en/scripts/the-chair-between-us/index.html"), "utf8");
-assert.match(sample, /Example script/);
-for (const [, card] of sample.matchAll(/<article class="interpretation-card">([\s\S]*?)<\/article>/g)) assert.match(card, /href="https:\/\//, "Every interpretation needs a real HTTPS link");
-
-const pdf = await readFile(resolve(root, "downloads/the-chair-between-us.pdf"));
-assert.ok(pdf.subarray(0, 5).toString() === "%PDF-", "Download must be a PDF");
+for (const path of files.filter(path => path.endsWith(".pdf"))) {
+  const pdf = await readFile(path);
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-", "Invalid PDF download: " + path);
+}
 const sitemap = await readFile(resolve(root, "sitemap.xml"), "utf8");
-for (const { code } of languages) assert.ok(sitemap.includes(site.url + "/" + code + "/scripts/the-chair-between-us/"), "Missing localized script in sitemap");
-console.log("Checked " + html.length + " HTML pages: language metadata, links, language-prefixed routes, unchanged script bodies and downloads.");
-
-for (const { code } of languages) {
-  const form = await readFile(resolve(root, code, "scripts/the-chair-between-us/share/index.html"), "utf8");
-  assert.ok(form.includes('data-turnstile-site-key="' + turnstileConfig().siteKey + '"'), "Configured Turnstile key missing from generated HTML");
-  assert.ok(form.includes('data-submission-endpoint="' + submissionConfig().endpoint + '"'), "Configured submission endpoint missing from HTML");
-  assert.ok(form.includes('data-script-id="aal-script-0001"'), "Form must retain the permanent script ID");
-  assert.ok(!form.includes('type="checkbox"') && !form.includes("data-credit-rows"), "Form must not collect structured credits or consents");
+const scriptIds = new Set();
+for (const file of scriptFiles) for (const { code } of languages) {
+  const slug = file.slice(0, -3);
+  assert.ok(sitemap.includes(site.url + "/" + code + "/scripts/" + slug + "/"), "Missing localized script in sitemap");
+  const page = await readFile(resolve(root, code, "scripts", slug, "index.html"), "utf8");
+  for (const [, card] of page.matchAll(/<article class="interpretation-card">([\s\S]*?)<\/article>/g)) assert.match(card, /href="https:\/\//, "Every interpretation needs an HTTPS link");
+  const form = await readFile(resolve(root, code, "scripts", slug, "share/index.html"), "utf8");
+  assert.ok(form.includes('data-turnstile-site-key="' + turnstileConfig().siteKey + '"'), "Configured Turnstile key missing");
+  assert.ok(form.includes('data-submission-endpoint="' + submissionConfig().endpoint + '"'), "Configured submission endpoint missing");
+  const id = form.match(/data-script-id="([^"]+)"/)?.[1];
+  assert.ok(id && Object.hasOwn(catalog, id), "Script missing from Worker catalog: " + slug);
+  assert.ok(form.includes('name="scriptId" value="' + id + '"'), "Permanent script context mismatch"); scriptIds.add(id);
+  assert.ok(!form.includes('type="checkbox"') && !form.includes("data-credit-rows"), "Unexpected structured credits or consents");
   assert.match(form, /id="contact-email"[^>]*type="email"[^>]*maxlength="254"/);
   assert.doesNotMatch(form.match(/<input id="contact-email"[^>]*>/)[0], /\brequired\b/);
   assert.ok(!/id="(?:interpretation-title|interpretation-languages|credits)"/.test(form), "Obsolete structured fields must not return");
   assert.ok(form.includes('maxlength="1000"'), "Optional text limit missing");
   assert.ok(form.includes('mailto:' + site.contactEmail), "Public contact address missing");
   assert.ok(form.includes('type="module" src="/assets/interpretations/form.js"'), "Form controller missing");
-  assert.ok(form.includes('data-form-fields disabled'), "Form must be disabled until submission prevention is installed");
+  assert.ok(form.includes('data-form-fields disabled'), "Form must initially prevent submission");
 }
+assert.deepEqual([...scriptIds].sort(), Object.keys(catalog).sort(), "Published scripts and Worker catalog must agree");
+console.log("Checked " + html.length + " HTML pages: language metadata, links, routes, script bodies, PDF downloads and Worker catalog.");
 
 for (const { code } of languages) {
   const manuscript = await readFile(resolve(root, code, "submit-script/index.html"), "utf8");

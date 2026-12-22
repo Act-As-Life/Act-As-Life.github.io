@@ -9,7 +9,7 @@
 </section>
 <section class="library-section" aria-labelledby="library-title">
   <div class="section-heading"><div><p class="eyebrow">{{ t.home.libraryLabel }}</p><h2 id="library-title">{{ t.home.libraryTitle }}</h2></div><a class="text-link" href="{{ 'scripts/' | localizedUrl(locale) }}">{{ t.home.allScripts }} <span aria-hidden="true">↗</span></a></div>
-  <p class="section-description">{{ t.home.example }}</p>
+  <p class="section-description">{{ t.home.libraryIntro }}</p>
   <div class="cards">{% for script in collections.scripts %}{% include "card.njk" %}{% endfor %}<aside class="invitation"><p class="eyebrow">{{ t.home.contributeLabel }}</p><h3>{{ t.home.shareFirst }}<br>{{ t.home.shareSecond }}</h3><p>{{ t.home.share }}</p><a class="text-link" href="{{ 'contribute/' | localizedUrl(locale) }}">{{ t.home.send }} <span aria-hidden="true">↗</span></a></aside></div>
 </section>
 <section class="process" aria-labelledby="process-title"><p class="eyebrow">{{ t.home.processLabel }}</p><h2 id="process-title">{{ t.home.processTitle }}</h2><ol>{% for step in t.home.steps %}<li><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>{% endfor %}</ol></section>

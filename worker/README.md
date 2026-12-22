@@ -45,7 +45,7 @@ npm run dev
 ```json
 {
   "schemaVersion": 2,
-  "scriptId": "aal-script-0001",
+  "scriptId": "aal-script-0002",
   "url": "https://video.example.test/recording",
   "description": "Syntetiska testuppgifter.",
   "contactEmail": "synthetic-contact@example.test",

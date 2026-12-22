@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateInterpretation } from "../src/assets/interpretations/validation.js";
 import { buildInterpretationData } from "../src/assets/interpretations/data.js";
-const script = { id: "aal-script-0001" }, valid = () => ({ url: "https://video.example.test/recording", description: "" });
+const script = { id: "aal-script-test" }, valid = () => ({ url: "https://video.example.test/recording", description: "" });
 test("only a public HTTPS recording link is required; text is optional", () => {
   assert.deepEqual(validateInterpretation(valid(), script), []);
   assert.deepEqual(validateInterpretation({ ...valid(), description: "Participants may be mentioned here." }, script), []);
