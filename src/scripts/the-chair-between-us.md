@@ -21,6 +21,9 @@ interpretations:
   - id: aal-interpretation-61fa7868-19aa-4a50-a8e8-d4c0384d9199
     url: https://www.youtube.com/watch?v=1kCxSac5W8o
     description: "Också test"
+  - id: "aal-interpretation-347c57e7-f36c-45dc-84a1-898eb1256a73"
+    url: "https://www.youtube.com/@act-as-life"
+    description: "DAS MACHT\n\nNICHTS"
 ---
 ## The Chair Between Us
 
