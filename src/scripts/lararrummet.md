@@ -19,7 +19,10 @@ downloads:
       sv: Ladda ner Fountain
       en: Download Fountain
     url: /downloads/lararrummet.fountain
-interpretations: []
+interpretations:   
+  - id: "aal-interpretation-5395549b-5b91-4fb9-b972-93ecbaf2a802"
+    url: "https://www.youtube.com/watch?v=EKxJ6KErsz8"
+    description: "Filmat med mobilkamera."
 ---
 
 ## Lärarrummet
