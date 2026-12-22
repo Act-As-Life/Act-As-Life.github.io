@@ -30,7 +30,7 @@ Typ-labels är `manuscript` och `interpretation`. De beskriver endast innehålls
 | Inställning | Initialt värde | Var |
 | --- | --- | --- |
 | `MANUSCRIPTS` | binding till `actaslife-manuscripts`; produktion `jurisdiction: "eu"` | `r2_buckets` i båda Wrangler-filerna |
-| `MANUSCRIPT_SUBMISSIONS_ENABLED` | `false` i produktion, `true` lokalt | Worker vars |
+| `MANUSCRIPT_SUBMISSIONS_ENABLED` | `true` vid godkänd produktionsstart, `true` lokalt | Worker vars |
 | `MANUSCRIPT_MAX_FILE_BYTES` | `5000000` (5 MB, decimal) | Worker vars, kan sättas till 1–10 000 000 |
 | `MANUSCRIPT_MAX_STORED` | `100` | Worker vars, kan sättas till 1–10 000 |
 | `MANUSCRIPT_RATE_LIMITER` | 5 försök per 60 sekunder | Wrangler `ratelimits`, namespace `278301` |
@@ -46,7 +46,7 @@ Den önskade gränsen 5 försök per IP och timme kan inte uttryckas med Workers
 
 Källor: [Workers Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) och [WAF:s planbegränsningar](https://developers.cloudflare.com/waf/rate-limiting-rules/). En WAF-regel med en timmes räkningsperiod kräver enligt dokumentationen Enterprise. Den är dessutom ungefärlig, inte en garanti om ett globalt exakt antal.
 
-**Produktionsflaggan lämnas avstängd tills avvikelsen accepterats eller en lämplig WAF-regel har konfigurerats.** Inget eget IP-register, ingen Durable Object och ingen databas har lagts till. Om kontot stöder en timmes WAF-period: skapa manuellt en IP-baserad regel med 5 anrop per 3 600 sekunder för `api.actaslife.org`, metod POST och sökväg `/api/submit-manuscript`. Den ska inte omfatta tolknings-API:t eller OPTIONS. Kontrollera även felresponsen i webbläsaren: ett WAF-block sker före Workern och kan sakna dess JSON/CORS, vilket ger formulärets generiska nätverksfel. Ingen WAF-regel skapas av koden.
+**Fem försök per IP och minut har accepterats tills vidare, och produktionsstarten är godkänd.** Inget eget IP-register, ingen Durable Object och ingen databas har lagts till. Om kontot stöder en timmes WAF-period: skapa manuellt en IP-baserad regel med 5 anrop per 3 600 sekunder för `api.actaslife.org`, metod POST och sökväg `/api/submit-manuscript`. Den ska inte omfatta tolknings-API:t eller OPTIONS. Kontrollera även felresponsen i webbläsaren: ett WAF-block sker före Workern och kan sakna dess JSON/CORS, vilket ger formulärets generiska nätverksfel. Ingen WAF-regel skapas av koden.
 
 ## Fel och städning
 
@@ -115,14 +115,14 @@ Kontrollera även tomma fält, felaktig adress, Word-fil, PDF med textinnehåll,
 
 ## Inför senare produktionssättning — manuella åtgärder
 
-Ingen driftsättning eller push ingår i denna implementation. Se [ManuscriptProduction.md](ManuscriptProduction.md) för verifierade förutsättningar och återstående manuella steg inför produktionssättningen. Produktionsbucketen finns i EU-jurisdiktionen och bindingen anger därför `jurisdiction: "eu"`. Lokal emulering har ingen jurisdiktion och använder fortsatt samma lokala lagring.
+Se [ManuscriptProduction.md](ManuscriptProduction.md) för den godkända produktionsstarten, verifierade förutsättningar och rätt ordning vid driftsättning. Produktionsbucketen finns i EU-jurisdiktionen och bindingen anger därför `jurisdiction: "eu"`. Lokal emulering har ingen jurisdiktion och använder fortsatt samma lokala lagring.
 
 1. Kontrollera att `actaslife-manuscripts` fortfarande är privat: ingen publik r2.dev-adress, publik custom domain eller automatisk livscykelregel som raderar ogranskat material. Ingen bucket-CORS behövs eftersom webbläsaren skickar via Workern.
 2. Skapa typ-labels `manuscript` och `interpretation` i det privata repositoryt om de saknas. Befintlig token behöver fortfarande Issues: Read and write samt metadata-läsning; inga R2-nycklar eller Projects-behörigheter behövs. Labelnamnen måste finnas före test av produktionsflödet.
 3. Kontrollera att projektets auto-add-regel omfattar även manusärenden, eller lägg till dem manuellt. Statusvärdena ska vara de fem befintliga ovan. Skapa inga statuslabels.
-4. Kontrollera att limiter-namespace `278301` inte redan används för en annan regel i kontot. Besluta om den dokumenterade minutgränsen eller konfigurera tillgängligt WAF-skydd för timgränsen. Aktivera inte mottagningen innan detta är avklarat.
+4. Kontrollera att limiter-namespace `278301` inte redan används för en annan regel i kontot. Besluta om den dokumenterade minutgränsen eller konfigurera tillgängligt WAF-skydd för timgränsen. Minutgränsen har accepterats och namespace har verifierats inför aktiveringen.
 5. Efter separat godkännande: använd produktionskonfigurationen, rätt befintliga secrets och R2-binding. Sätt `MANUSCRIPT_SUBMISSIONS_ENABLED` till `true` först när mottagningen ska öppnas. Den kan sättas till `false` för att stoppa manusinlämning utan att påverka resten. Wrangler-vars är källan vid nästa deploy, så håll eventuella snabba dashboardändringar och konfigurationsfilen i samklang.
-6. Driftsätt Workern före webbplatsen. Frontend använder befintlig produktions-Site Key och API-bas. Kontrollera publicerade språkversioner, mottagningskvitto, fil i privat R2 och ärende i rätt projekt med syntetiska data. Inget publiceras automatiskt.
+6. Driftsätt Workern före webbplatsen. Frontend använder befintlig produktions-Site Key och API-bas. Kontrollera publicerade språkversioner och API-routing utan inskickningar. Skicka inga syntetiska manus eller tolkningar i produktion under denna release; ägaren gör det första riktiga acceptanstestet med kvitto, fil och ärende. Inga manus publiceras automatiskt.
 
 ## Redaktörens arbetsflöde
 

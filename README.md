@@ -34,7 +34,7 @@ The Chair Between Us is clearly marked as an AI-generated example. Recorded inte
 
 Use the bilingual **Submit a script** form, linked in the navigation. It receives a PDF, Fountain, Markdown or UTF-8 text file, required author/title/language/contact email, optional description, a choice of CC BY 4.0 or CC0 1.0, explicit licence confirmation and Turnstile. Files go to private R2 through the existing Worker; contact details stay private. Manuscript submission IDs are separate from final script IDs.
 
-See [ManuscriptSubmission.md](ManuscriptSubmission.md) for local testing, limits, R2 binding, the documented rate-limiting limitation and the complete manual review/publication/cleanup flow. Production manuscript submissions remain disabled until configuration and the rate-limit decision are complete. No new accounts, email service or editorial application is introduced. See [ManuscriptProduction.md](ManuscriptProduction.md) for the production checklist, including the EU bucket binding and required GitHub type labels.
+See [ManuscriptSubmission.md](ManuscriptSubmission.md) for local testing, limits, R2 binding, the documented rate-limiting limitation and the complete manual review/publication/cleanup flow. Production activation is approved with five attempts per IP per minute accepted for now; `MANUSCRIPT_SUBMISSIONS_ENABLED` controls manuscript intake independently. No new accounts, email service or editorial application is introduced. See [ManuscriptProduction.md](ManuscriptProduction.md) for the production checklist, including the EU bucket binding and required GitHub type labels.
 
 ## Receive and review interpretations
 

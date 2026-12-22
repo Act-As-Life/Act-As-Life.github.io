@@ -24,7 +24,7 @@
     "GITHUB_REPO": "submissions",
     "ALLOWED_ORIGINS": "https://actaslife.org",
     "TURNSTILE_EXPECTED_HOSTNAME": "actaslife.org",
-    "MANUSCRIPT_SUBMISSIONS_ENABLED": "false",
+    "MANUSCRIPT_SUBMISSIONS_ENABLED": "true",
     "MANUSCRIPT_MAX_FILE_BYTES": "5000000",
     "MANUSCRIPT_MAX_STORED": "100"
   },
