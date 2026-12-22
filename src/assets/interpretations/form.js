@@ -1,3 +1,4 @@
+import { createFormFeedback } from "../form-feedback.js";
 import { createSubmissionController } from "./submission-controller.js";
 import { createTurnstileChallenge } from "./turnstile.js";
 
@@ -5,7 +6,6 @@ const form = document.querySelector("#interpretation-form");
 if (form) {
   const text = JSON.parse(document.querySelector("#interpretation-messages").textContent);
   const fields = form.querySelector("[data-form-fields]");
-  const summary = form.querySelector("[data-error-summary]");
   const feedback = document.querySelector("[data-form-feedback]");
   const endpoint = form.dataset.submissionEndpoint;
   const submitButton = form.querySelector('button[type="submit"]');
@@ -18,24 +18,7 @@ if (form) {
     onState(state) { challengeStatus.textContent = text.turnstile[state]; retryChallenge.hidden = !["expired", "failed"].includes(state); }
   });
   retryChallenge.addEventListener("click", () => { feedback.hidden = true; challenge.reset(); });
-  function clearErrors() {
-    summary.hidden = true; summary.querySelector("ul").replaceChildren();
-    for (const field of form.querySelectorAll('[aria-invalid="true"]')) field.removeAttribute("aria-invalid");
-    for (const error of form.querySelectorAll("[data-field-error]")) { error.hidden = true; error.textContent = ""; }
-  }
-  function showErrors(errors) {
-    clearErrors();
-    for (const error of errors) {
-      const field = document.getElementById(error.field), inline = document.getElementById(error.field + "-error");
-      field.setAttribute("aria-invalid", "true"); inline.textContent = text.errors[error.key]; inline.hidden = false;
-      const item = document.createElement("li"), link = document.createElement("a");
-      link.textContent = text.errors[error.key]; link.href = "#" + error.field;
-      link.addEventListener("click", event => { event.preventDefault(); field.focus(); });
-      item.append(link); summary.querySelector("ul").append(item);
-    }
-    summary.hidden = false; summary.focus();
-  }
-  function showFeedback(message) { feedback.textContent = message; feedback.hidden = false; feedback.focus(); }
+  const { clearErrors, showErrors, showFeedback } = createFormFeedback(form, feedback, text);
   const submission = createSubmissionController({
     endpoint, script: { id: form.dataset.scriptId }, challenge,
     readDraft: () => ({ url: form.querySelector("#recording-url").value, description: form.querySelector("#interpretation-description").value, contactEmail: form.querySelector("#contact-email").value }),

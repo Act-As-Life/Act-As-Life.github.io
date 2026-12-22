@@ -24,6 +24,10 @@
     "interpretation": {
       "title": "Dela din tolkning",
       "description": "Dela en offentlig inspelning av ett manus och en kort, frivillig text."
+    },
+    "manuscript": {
+      "title": "Skicka in manus",
+      "description": "Skicka ett manus till Act As Life för redaktionell granskning."
     }
   },
   "nav": {
@@ -34,7 +38,8 @@
     "label": "Huvudmeny",
     "skip": "Hoppa till innehållet",
     "homeLabel": "Act As Life, startsida",
-    "language": "Välj språk"
+    "language": "Välj språk",
+    "submitScript": "Skicka in manus"
   },
   "footer": {
     "about": "Ett litet projekt om skådespeleri och manusförfattande.",
@@ -100,11 +105,7 @@
     "intro": "Vill du lägga till en text eller en filmad scen? Här står vad du behöver skicka med.",
     "body": [
       "<h2>Skicka in ett manus</h2>",
-      "<p>Du kan skicka in något du själv har skrivit, eller ett manus som du har tillstånd att publicera med en öppen licens. Ta med:</p>",
-      "<ul><li>Titel och författarens namn.</li><li>En kort beskrivning, språk och genre.</li><li>Antal roller och ungefärlig speltid.</li><li>En PDF och, om du har det, en redigerbar version.</li><li>Licens och hur du vill att författaren och källan anges.</li></ul>",
-      "<p>Den föreslagna licensen är <a href=\"https://creativecommons.org/licenses/by/4.0/deed.sv\">CC BY 4.0</a>. Läs villkoren innan du väljer den. Varje manus kan ha en egen licens.</p>",
-      "<p><a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io/issues\">Öppna ett ärende på GitHub</a> med uppgifterna och filerna, eller länkar till dem. Om du är van vid att redigera filer i ett repository kan du göra en pull request i stället. Bidrag gås igenom innan de läggs till på webbplatsen.</p>",
-      "<p>Du behöver ett GitHub-konto för att skicka in ett manus på det här sättet.</p>",
+      "<p>Använd <a href=\"/sv/submit-script/\">formuläret för manusinlämning</a>. Skicka en PDF-, Fountain-, Markdown- eller textfil och välj CC BY 4.0 eller CC0 1.0. Du behöver inget GitHub-konto. Manuset granskas innan det eventuellt publiceras.</p>",
       "<h2 id=\"share-an-interpretation\">Dela en inspelad tolkning</h2>",
       "<p>Ladda upp en offentligt tillgänglig inspelning på en extern videoplattform. Öppna manussidan och välj ”Dela din tolkning”. Skicka länken och gärna en kort text, högst 1 000 tecken. Du kan själv nämna medverkande i texten.</p>",
       "<p>Texten är frivillig men rekommenderad. Redaktionen kan redigera den innan publicering. Undvik privata kontaktuppgifter. Du behöver inget GitHub-konto för att skicka in.</p>",
@@ -232,5 +233,72 @@
     },
     "contactEmail": "kontakt email",
     "contactEmailHint": "Frivilligt. Om redaktionen behöver kontakta dig om tolkningen. Adressen sparas i det privata granskningsärendet och publiceras inte."
+  },
+  "manuscript": {
+    "eyebrow": "Manus",
+    "heading": "Skicka in ett manus",
+    "intro": "Har du ett manus du vill dela? Skicka filen och berätta kort om den.",
+    "notice": "Manuset granskas innan det eventuellt publiceras. Filen och kontaktadressen hålls privata under granskningen.",
+    "required": "Fält märkta * är obligatoriska.",
+    "fields": "Ditt manus",
+    "title": "Titel",
+    "author": "Författare",
+    "language": "Originalspråk",
+    "languageHint": "Ange språkkod, till exempel sv, en eller en-GB. Manusets språk är oberoende av webbplatsens språk.",
+    "description": "Kort beskrivning (frivillig men rekommenderad)",
+    "descriptionHint": "Berätta kort om manuset. Högst 1 000 tecken.",
+    "email": "Kontaktadress, e-post",
+    "emailHint": "Adressen används endast för redaktionell kontakt om det inskickade manuset. Den publiceras inte. Inget automatiskt bekräftelsemejl skickas.",
+    "file": "Manusfil",
+    "fileHint": "PDF, Fountain, Markdown eller ren text. Textfiler ska vara UTF-8. Word-filer accepteras inte.",
+    "licence": "Licens",
+    "byHint": "Andra får dela, bearbeta, framföra och filma manuset, även kommersiellt. De ska ange källa och upphovsperson samt eventuella ändringar.",
+    "cc0Hint": "Du avstår från upphovsrätten i den mån lagen tillåter. Andra får använda och bearbeta manuset utan krav på att ange upphovsperson.",
+    "legalText": "Läs den fullständiga licenstexten",
+    "confirmation": "Jag har rätt att publicera manuset under den licens jag har valt.",
+    "submit": "Skicka in manus",
+    "editorial": "Genre, antal roller, ungefärlig speltid och övriga metadata kompletteras av redaktionen före publicering.",
+    "messages": {
+      "errorTitle": "Kontrollera de här uppgifterna",
+      "sending": "Skickar in manuset…",
+      "success": "Tack! Manuset har skickats in för granskning. Inskicknings-ID: {submissionId}.",
+      "reference": "Ange detta inskicknings-ID vid kontakt: {submissionId}.",
+      "errors": {
+        "title": "Ange en titel med högst 200 tecken.",
+        "author": "Ange författare med högst 300 tecken.",
+        "language": "Ange en giltig språkkod, till exempel sv eller en.",
+        "description": "Beskrivningen får vara högst 1 000 tecken.",
+        "email": "Ange en giltig e-postadress med högst 254 tecken.",
+        "licence": "Välj CC BY 4.0 eller CC0 1.0.",
+        "confirmation": "Bekräfta att du har rätt att publicera manuset under vald licens.",
+        "file": "Välj en PDF-, Fountain-, Markdown- eller textfil som inte är tom.",
+        "fileSize": "Filen överskrider den tillåtna filstorleken som anges vid filfältet.",
+        "turnstile": "Slutför säkerhetskontrollen. Om den har gått ut behöver du göra om den.",
+        "privateContact": "Skriv kontaktadressen enbart i e-postfältet, inte i titel, författare eller beskrivning."
+      },
+      "turnstile": {
+        "loading": "Säkerhetskontrollen laddas.",
+        "verified": "Kontrollen är klar.",
+        "expired": "Kontrollen har gått ut. Gör om den för att försöka igen.",
+        "failed": "Kontrollen misslyckades eller kunde inte laddas. Försök igen.",
+        "unconfigured": "Säkerhetskontrollen är inte konfigurerad. Inga bidrag kan skickas."
+      },
+      "submissionErrors": {
+        "notConfigured": "Mottagningen är inte konfigurerad. Inga uppgifter har skickats.",
+        "validation": "Kontrollera uppgifterna och licensbekräftelsen. Gör en ny säkerhetskontroll före nästa försök.",
+        "file": "Filen kunde inte godkännas. Kontrollera filformatet och att textfiler är UTF-8. Gör en ny säkerhetskontroll.",
+        "tooLarge": "Filen eller inskickningen är för stor. Kontrollera filstorleksgränsen vid filfältet.",
+        "turnstile": "Säkerhetskontrollen kunde inte godkännas. Gör om den och försök igen.",
+        "origin": "Mottagningen tillåter inte anrop från den här webbplatsadressen. Kontakta oss om felet kvarstår.",
+        "disabled": "Manusinlämningen är tillfälligt stängd. Försök igen senare.",
+        "capacity": "Många manus väntar just nu på granskning. Försök gärna igen senare.",
+        "rateLimited": "Du har gjort flera försök på kort tid. Vänta en stund innan du försöker igen.",
+        "verificationUnavailable": "Säkerhetskontrollen kunde inte verifieras just nu. Gör om kontrollen innan du försöker igen.",
+        "unavailable": "Manuset kunde inte skickas in just nu. Dina uppgifter finns kvar. Försök senare med en ny säkerhetskontroll.",
+        "unconfirmed": "Vi kunde inte bekräfta inskickningen. Manuset kan ändå ha tagits emot. Dina uppgifter finns kvar. Kontakta oss via adressen i sidfoten innan du skickar igen.",
+        "privateContact": "Skriv kontaktadressen enbart i e-postfältet, inte i titel, författare eller beskrivning."
+      }
+    },
+    "maxSize": "Högst"
   }
 }

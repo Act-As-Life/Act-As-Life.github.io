@@ -1,4 +1,10 @@
+import type { ManuscriptBucket, RateLimiter } from "./manuscript.ts";
 export interface Env {
+  MANUSCRIPTS?: ManuscriptBucket;
+  MANUSCRIPT_RATE_LIMITER?: RateLimiter;
+  MANUSCRIPT_SUBMISSIONS_ENABLED?: string;
+  MANUSCRIPT_MAX_FILE_BYTES?: string;
+  MANUSCRIPT_MAX_STORED?: string;
   GITHUB_TOKEN?: string;
   TURNSTILE_SECRET_KEY?: string;
   TURNSTILE_EXPECTED_HOSTNAME?: string;

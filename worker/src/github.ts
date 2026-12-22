@@ -8,7 +8,7 @@ import catalogData from "./script-catalog.json" with { type: "json" };
 export type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 const catalog: Record<string, { title: string }> = catalogData;
 
-function codeBlock(value: string, language = "text"): string {
+export function codeBlock(value: string, language = "text"): string {
   const runs = value.match(/\x60+/g) || [];
   const fence = String.fromCharCode(96).repeat(Math.max(3, ...runs.map(run => run.length + 1)));
   return fence + language + "\n" + value + "\n" + fence;
@@ -43,11 +43,23 @@ export function issueBody(submission: ReceivedSubmission): string {
 }
 
 export async function createIssue(submission: ReceivedSubmission, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics): Promise<void> {
+  return createPrivateIssue({ title: "[Interpretation] " + catalog[submission.scriptId]!.title, body: issueBody(submission), labels: ["interpretation"] }, env, fetcher, logger);
+}
+export class IssueCreationError extends ApiError {
+  readonly uncertain: boolean;
+  constructor(error: ApiError, uncertain: boolean) { super(error.status, error.code); this.uncertain = uncertain; }
+}
+export async function createPrivateIssue(issue: { title: string; body: string; labels: string[] }, env: Env, fetcher: Fetcher, logger: DiagnosticLogger = consoleDiagnostics): Promise<void> {
+  const outcome = { uncertain: false };
+  try { await sendPrivateIssue(issue, env, fetcher, logger, outcome); }
+  catch (error) { throw new IssueCreationError(error instanceof ApiError ? error : new ApiError(502, "github_unavailable"), outcome.uncertain); }
+}
+async function sendPrivateIssue(issue: { title: string; body: string; labels: string[] }, env: Env, fetcher: Fetcher, logger: DiagnosticLogger, outcome: { uncertain: boolean }): Promise<void> {
   const owner = env.GITHUB_OWNER || "";
   const repo = env.GITHUB_REPO || "";
   const token = env.GITHUB_TOKEN?.trim();
   if (!token || !/^[a-z0-9][a-z0-9-]*$/i.test(owner) || !/^[a-z0-9_.-]+$/i.test(repo) || [".", ".."].includes(repo)) throw new ApiError(503, "service_not_configured");
-  const body = issueBody(submission);
+  const body = issue.body;
   if (new TextEncoder().encode(body).byteLength > MAX_ISSUE_BYTES) throw new ApiError(413, "payload_too_large");
   const endpoint = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo);
   // Workers on this compatibility date support manual/follow, but not redirect: error.
@@ -58,12 +70,14 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
   async function githubRequest(method: "GET" | "POST", destination: string, init: RequestInit, expectedStatus: number): Promise<Response> {
     emitDiagnostic(logger, { event: "github_request", method, destination });
     let response: Response;
+    if (method === "POST") outcome.uncertain = true;
     try { response = await fetcher(destination, { ...init, method }); }
     catch (error) {
       emitDiagnostic(logger, { event: "github_exception", phase: "fetch", method, destination, ...safeException(error) });
       throw error;
     }
     emitDiagnostic(logger, { event: "github_response", method, destination, status: response.status });
+    if (method === "POST" && [400, 401, 403, 404, 405, 410, 413, 415, 422, 429].includes(response.status)) outcome.uncertain = false;
     if (response.status !== expectedStatus) {
       const message = await readGitHubErrorMessage(response);
       emitDiagnostic(logger, { event: "github_error", method, destination, status: response.status, message });
@@ -83,7 +97,7 @@ export async function createIssue(submission: ReceivedSubmission, env: Env, fetc
     if (typeof info !== "object" || !info || !("private" in info) || info.private !== true || !("visibility" in info) || info.visibility !== "private" || !("has_issues" in info) || info.has_issues !== true) throw new ApiError(503, "repository_unavailable");
     const response = await githubRequest("POST", endpoint + "/issues", {
       method: "POST", headers, signal: controller.signal, redirect: "manual",
-      body: JSON.stringify({ title: "[Interpretation] " + catalog[submission.scriptId]!.title, body })
+      body: JSON.stringify({ title: issue.title, body, labels: issue.labels })
     }, 201);
     // Successful response bodies, private issue URLs, headers and submission data are never logged.
     await response.body?.cancel().catch(() => {});

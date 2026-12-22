@@ -30,6 +30,12 @@ Eleventy is the only direct website dependency. Markdown and structured front ma
 
 The Chair Between Us is clearly marked as an AI-generated example. Recorded interpretations are added manually after review. Do not copy its `example: true` flag to a real script.
 
+## Receive and review manuscripts
+
+Use the bilingual **Submit a script** form, linked in the navigation. It receives a PDF, Fountain, Markdown or UTF-8 text file, required author/title/language/contact email, optional description, a choice of CC BY 4.0 or CC0 1.0, explicit licence confirmation and Turnstile. Files go to private R2 through the existing Worker; contact details stay private. Manuscript submission IDs are separate from final script IDs.
+
+See [ManuscriptSubmission.md](ManuscriptSubmission.md) for local testing, limits, R2 binding, the documented rate-limiting limitation and the complete manual review/publication/cleanup flow. Production manuscript submissions remain disabled until configuration and the rate-limit decision are complete. No new accounts, email service or editorial application is introduced. See [ManuscriptProduction.md](ManuscriptProduction.md) for the production checklist, including the EU bucket binding and required GitHub type labels.
+
 ## Receive and review interpretations
 
 The form collects only an HTTPS recording link and optional text of at most 1,000 characters. Text is recommended; contributors may mention participants themselves. Recordings must be publicly accessible. Editors may edit the text. An optional contact email is kept only in the private review issue and its structured JSON, for editorial questions. It is never included in public interpretation metadata or the ready-to-publish YAML. No participant list, roles, recording title, language or publication date is requested.

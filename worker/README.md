@@ -2,6 +2,8 @@
 
 Fristående TypeScript-Worker med `POST /api/submit-interpretation`. Den tar emot schemaVersion 2, verifierar Turnstile, tilldelar ett permanent tolknings-ID och skapar ett ärende i det privata repositoryt Act-As-Life/submissions. Ingen automatisk publicering, personhantering eller databaskoppling finns.
 
+The same Worker also receives multipart manuscript submissions at `POST /api/submit-manuscript`. See [ManuscriptSubmission.md](../ManuscriptSubmission.md) for the private R2 binding, limits, failure cleanup, labels and editorial workflow. Manuscript submission is disabled by default in production. The interpretation API and its optional contact handling are preserved.
+
 ## Lokalt
 
 Använd Node 24 LTS. Kör i `worker/`:

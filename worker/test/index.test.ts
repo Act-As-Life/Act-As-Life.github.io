@@ -35,8 +35,8 @@ test("schema 2 verifies Turnstile then creates a private issue and returns the s
   const receipt=await response.json() as {interpretationId:string};assert.deepEqual(Object.keys(receipt),["interpretationId"]);
   assert.match(receipt.interpretationId,/^aal-interpretation-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.equal(h.calls[0]!.url,SITEVERIFY_URL);assert.equal(h.calls.length,3);
-  const issue=JSON.parse(String(h.calls[2]!.init?.body)) as {title:string;body:string};
-  assert.equal(issue.title,"[Interpretation] The Chair Between Us");assert.ok(issue.body.includes(receipt.interpretationId));assert.ok(issue.body.includes(fixture.scriptId));assert.ok(!issue.body.includes(fixture.turnstileToken));
+  const issue=JSON.parse(String(h.calls[2]!.init?.body)) as {title:string;body:string;labels:string[]};
+  assert.deepEqual(issue.labels,["interpretation"]);assert.equal(issue.title,"[Interpretation] The Chair Between Us");assert.ok(issue.body.includes(receipt.interpretationId));assert.ok(issue.body.includes(fixture.scriptId));assert.ok(!issue.body.includes(fixture.turnstileToken));
   const saved=JSON.parse(issue.body.split("Structured JSON (schemaVersion 2)\n\n")[1]!.split("\n").slice(1,-1).join("\n"));
   assert.deepEqual(saved,{schemaVersion:2,interpretationId:receipt.interpretationId,scriptId:fixture.scriptId,url:fixture.url,description:fixture.description});
   assert.equal(response.headers.get("Cache-Control"),"no-store");assert.ok(h.calls.every(call=>call.url!==fixture.url));
@@ -165,4 +165,10 @@ test("optional contact email is private, validated before external calls and exc
   for(const contactEmail of [undefined,"","  "]){const result=validateSubmission({...fixture,contactEmail});assert.ok(result.ok);if(result.ok)assert.equal(Object.hasOwn(result.value,"contactEmail"),false);}
   for(const contactEmail of [null,{},[],"bad","a@example.test\nBcc: other@example.test","a".repeat(255)+"@example.test"]){const rejected=harness(),response=await rejected.worker.fetch(request({...fixture,contactEmail}),env);assert.equal(response.status,422);assert.equal(rejected.calls.length,0);assert.deepEqual(await response.json(),{error:{code:"validation_failed",fields:["contactEmail"]}});}
   for(const options of [{issueStatus:500},{failAt:"github" as const}]){const failed=harness(options),response=await failed.worker.fetch(request({...fixture,contactEmail}),env);assert.equal(response.status,502);assert.ok(!(JSON.stringify(failed.logs)+await response.text()).includes(contactEmail));}
+});
+
+test("disabled manuscript submissions and absent R2 bindings do not affect interpretation submission",async()=>{
+  const h=harness();const response=await h.worker.fetch(request(),{...env,MANUSCRIPT_SUBMISSIONS_ENABLED:"false",MANUSCRIPTS:undefined,MANUSCRIPT_RATE_LIMITER:undefined});
+  assert.equal(response.status,201);const receipt=await response.json() as {interpretationId:string};assert.ok(receipt.interpretationId);
+  assert.equal(h.calls.length,3);const issue=JSON.parse(String(h.calls[2]!.init?.body));assert.deepEqual(issue.labels,["interpretation"]);assert.ok(issue.body.includes("Ready-to-publish YAML"));
 });

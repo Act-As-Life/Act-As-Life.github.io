@@ -39,6 +39,10 @@ test("issue YAML round-trips through Eleventy with multiline text, no private co
     const parsed=JSON.parse(await readFile(resolve(fixture,"_site/roundtrip.json"),"utf8"));
     assert.deepEqual(parsed,submissions.map(({interpretationId,url,description})=>({id:interpretationId,url,...(description?{description}: {})})));
     for(const locale of ["sv","en"]){const html=await readFile(resolve(fixture,"_site",locale,"scripts/the-chair-between-us/index.html"),"utf8");assert.equal((html.match(/class="interpretation-card"/g)||[]).length,2);assert.ok(html.includes("&lt;script&gt;Fixture &amp; text&lt;/script&gt;"));assert.ok(!/<p(?:\s[^>]*)?>\s*<\/p>/.test(html));assert.doesNotMatch(html.match(/<article class="interpretation-card">([\s\S]*?)<\/article>/)[1], /<h3/);}
+    const cc0 = source.replace("name: CC BY 4.0", "name: CC0 1.0").replace("https://creativecommons.org/licenses/by/4.0/", "https://creativecommons.org/publicdomain/zero/1.0/");
+    await writeFile(path, cc0);
+    await execute(process.execPath,[resolve(project,"node_modules/@11ty/eleventy/cmd.cjs")],{cwd:fixture,env:{...process.env,TURNSTILE_MODE:"",TURNSTILE_SITE_KEY:"",INTERPRETATION_API_ENDPOINT:"",MANUSCRIPT_API_ENDPOINT:""}});
+    for(const locale of ["sv","en"]) assert.match(await readFile(resolve(fixture,"_site",locale,"scripts/the-chair-between-us/index.html"),"utf8"), /href="https:\/\/creativecommons.org\/publicdomain\/zero\/1.0\/">CC0 1.0/);
     await writeFile(path,source.replace("interpretations: []","interpretations: "+JSON.stringify([entry({credits:[{name:"synthetic@example.test"}]})])));
     await assert.rejects(execute(process.execPath,[resolve(project,"node_modules/@11ty/eleventy/cmd.cjs")],{cwd:fixture}),error=>/Unexpected interpretation field/.test(error.stdout+error.stderr));
   }finally{assert.equal(dirname(fixture),resolve(tmpdir()));assert.ok(basename(fixture).startsWith("aal-public-simple-"));await rm(fixture,{recursive:true,force:true});}

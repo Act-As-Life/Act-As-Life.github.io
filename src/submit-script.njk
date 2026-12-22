@@ -1,0 +1,41 @@
+---
+layout: base.njk
+pageKey: manuscript
+routeSuffix: "submit-script/"
+pagination:
+  data: pageVariants
+  size: 1
+  alias: variant
+  addAllPagesToCollections: true
+permalink: "/{{ variant.prefix }}submit-script/"
+---
+{% set section = t.manuscript %}
+<header class="page-heading"><p class="eyebrow">{{ section.eyebrow }}</p><h1>{{ section.heading }}</h1><p>{{ section.intro }}</p></header>
+<div class="interpretation-form-wrap">
+  <aside class="notice" id="manuscript-notice">{% if not manuscriptSubmission.endpoint %}{{ t.form.unconfigured }}{% elif manuscriptSubmission.local %}{{ t.form.localNotice }}{% else %}{{ section.notice }}{% endif %}</aside>
+  <noscript><p class="notice">{{ t.form.noScript }}</p></noscript>
+  <form id="manuscript-form" class="interpretation-form manuscript-form" novalidate enctype="multipart/form-data" aria-describedby="manuscript-notice" data-interface-language="{{ locale }}" data-turnstile-site-key="{{ turnstile.siteKey }}" data-submission-endpoint="{{ manuscriptSubmission.endpoint }}" data-max-file-bytes="{{ manuscriptForm.fileBytes }}">
+    <div class="error-summary" data-error-summary tabindex="-1" role="alert" hidden><h2>{{ section.messages.errorTitle }}</h2><ul></ul></div>
+    <p class="small">{{ section.required }}</p>
+    <fieldset class="form-fields" data-form-fields disabled><legend class="visually-hidden">{{ section.fields }}</legend>
+      <div class="form-field"><label for="manuscript-title">{{ section.title }} *</label><input id="manuscript-title" name="title" type="text" required maxlength="{{ manuscriptForm.title }}" aria-describedby="manuscript-title-error"><p id="manuscript-title-error" class="field-error" data-field-error hidden></p></div>
+      <div class="form-field"><label for="manuscript-author">{{ section.author }} *</label><input id="manuscript-author" name="author" type="text" required maxlength="{{ manuscriptForm.author }}" aria-describedby="manuscript-author-error"><p id="manuscript-author-error" class="field-error" data-field-error hidden></p></div>
+      <div class="form-field"><label for="manuscript-language">{{ section.language }} *</label><input id="manuscript-language" name="originalLanguage" type="text" required maxlength="{{ manuscriptForm.originalLanguage }}" spellcheck="false" autocapitalize="none" aria-describedby="manuscript-language-hint manuscript-language-error"><p id="manuscript-language-hint" class="form-hint">{{ section.languageHint }}</p><p id="manuscript-language-error" class="field-error" data-field-error hidden></p></div>
+      <div class="form-field"><label for="manuscript-description">{{ section.description }}</label><textarea id="manuscript-description" name="description" rows="4" maxlength="{{ manuscriptForm.description }}" aria-describedby="manuscript-description-hint manuscript-description-error"></textarea><p id="manuscript-description-hint" class="form-hint">{{ section.descriptionHint }}</p><p id="manuscript-description-error" class="field-error" data-field-error hidden></p></div>
+      <div class="form-field"><label for="manuscript-email">{{ section.email }} *</label><input id="manuscript-email" name="contactEmail" type="email" autocomplete="email" required maxlength="{{ manuscriptForm.contactEmail }}" aria-describedby="manuscript-email-hint manuscript-email-error"><p id="manuscript-email-hint" class="form-hint">{{ section.emailHint }}</p><p id="manuscript-email-error" class="field-error" data-field-error hidden></p></div>
+      <div class="form-field"><label for="manuscript-file">{{ section.file }} *</label><input id="manuscript-file" name="file" type="file" required accept=".pdf,.fountain,.md,.txt" aria-describedby="manuscript-file-hint manuscript-file-error"><p id="manuscript-file-hint" class="form-hint">{{ section.fileHint }} {{ section.maxSize }} {{ manuscriptForm.fileBytes / 1000000 }} MB.</p><p id="manuscript-file-error" class="field-error" data-field-error hidden></p></div>
+      <fieldset id="manuscript-licence" class="challenge-group" tabindex="-1" aria-describedby="manuscript-licence-error"><legend>{{ section.licence }} *</legend>
+        <label class="choice-label"><input type="radio" name="licence" value="CC-BY-4.0" required> CC BY 4.0</label><p class="form-hint">{{ section.byHint }} <a href="https://creativecommons.org/licenses/by/4.0/legalcode">{{ section.legalText }}</a>.</p>
+        <label class="choice-label"><input type="radio" name="licence" value="CC0-1.0" required> CC0 1.0</label><p class="form-hint">{{ section.cc0Hint }} <a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode">{{ section.legalText }}</a>.</p>
+        <p id="manuscript-licence-error" class="field-error" data-field-error hidden></p>
+      </fieldset>
+      <div class="form-field"><label class="choice-label" for="manuscript-confirmation"><input id="manuscript-confirmation" type="checkbox" name="licenceConfirmed" required aria-describedby="manuscript-confirmation-error">{{ section.confirmation }} *</label><p id="manuscript-confirmation-error" class="field-error" data-field-error hidden></p></div>
+      {% include "turnstile-field.njk" %}
+      <button class="button" type="submit">{{ section.submit }}</button>
+    </fieldset>
+  </form>
+  <p class="notice form-feedback" data-form-feedback tabindex="-1" role="status" aria-live="polite" hidden></p>
+  <p class="small">{{ section.editorial }}</p>
+</div>
+<script type="application/json" id="manuscript-messages">{{ section.messages | jsonForScript | safe }}</script>
+<script type="module" src="/assets/manuscripts/form.js"></script>

@@ -23,12 +23,32 @@
     "GITHUB_OWNER": "Act-As-Life",
     "GITHUB_REPO": "submissions",
     "ALLOWED_ORIGINS": "https://actaslife.org",
-    "TURNSTILE_EXPECTED_HOSTNAME": "actaslife.org"
+    "TURNSTILE_EXPECTED_HOSTNAME": "actaslife.org",
+    "MANUSCRIPT_SUBMISSIONS_ENABLED": "false",
+    "MANUSCRIPT_MAX_FILE_BYTES": "5000000",
+    "MANUSCRIPT_MAX_STORED": "100"
   },
   "secrets": {
     "required": [
       "GITHUB_TOKEN",
       "TURNSTILE_SECRET_KEY"
     ]
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "MANUSCRIPTS",
+      "bucket_name": "actaslife-manuscripts",
+      "jurisdiction": "eu"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "MANUSCRIPT_RATE_LIMITER",
+      "namespace_id": "278301",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ]
 }

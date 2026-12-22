@@ -69,3 +69,15 @@ for (const { code } of languages) {
   assert.ok(form.includes('type="module" src="/assets/interpretations/form.js"'), "Form controller missing");
   assert.ok(form.includes('data-form-fields disabled'), "Form must be disabled until submission prevention is installed");
 }
+
+for (const { code } of languages) {
+  const manuscript = await readFile(resolve(root, code, "submit-script/index.html"), "utf8");
+  assert.ok(manuscript.includes('data-submission-endpoint="' + submissionConfig(process.env, "manuscript").endpoint + '"'));
+  assert.ok(manuscript.includes('enctype="multipart/form-data"'));
+  assert.match(manuscript, /name="file"[^>]*type="file"[^>]*required[^>]*accept=".pdf,.fountain,.md,.txt"/);
+  assert.ok(manuscript.includes("https://creativecommons.org/licenses/by/4.0/legalcode"));
+  assert.ok(manuscript.includes("https://creativecommons.org/publicdomain/zero/1.0/legalcode"));
+  assert.ok(manuscript.includes('name="contactEmail" type="email" autocomplete="email" required'));
+  assert.ok(manuscript.includes('name="licenceConfirmed" required'));
+  assert.ok(manuscript.includes('href="/' + code + '/submit-script/" aria-current="page"'));
+}

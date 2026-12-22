@@ -1,3 +1,4 @@
+import { receiveManuscript, ManuscriptError } from "./manuscript.ts";
 import { ApiError } from "./errors.ts";
 import { validateSubmission } from "./validation.ts";
 import { createIssue } from "./github.ts";
@@ -46,7 +47,8 @@ export function createWorker(fetcher: Fetcher = fetch, logger: DiagnosticLogger 
       const origins = (env.ALLOWED_ORIGINS || "").split(",").map(item => item.trim()).filter(Boolean);
       if (origin && !origins.includes(origin)) return reply(403, { error: { code: "origin_not_allowed" } });
       if (origin) headers.set("Access-Control-Allow-Origin", origin);
-      if (new URL(request.url).pathname !== "/api/submit-interpretation") return reply(404, { error: { code: "not_found" } });
+      const path = new URL(request.url).pathname;
+      if (!["/api/submit-interpretation", "/api/submit-manuscript"].includes(path)) return reply(404, { error: { code: "not_found" } });
       if (request.method === "OPTIONS") {
         const method = request.headers.get("Access-Control-Request-Method");
         const requested = (request.headers.get("Access-Control-Request-Headers") || "").toLowerCase().split(",").map(item => item.trim()).filter(Boolean);
@@ -59,6 +61,14 @@ export function createWorker(fetcher: Fetcher = fetch, logger: DiagnosticLogger 
       if (request.method !== "POST") {
         headers.set("Allow", "POST, OPTIONS");
         return reply(405, { error: { code: "method_not_allowed" } });
+      }
+      if (path === "/api/submit-manuscript") {
+        try { const submissionId = await receiveManuscript(request, env, fetcher, logger); return reply(201, { submissionId }); }
+        catch (error) {
+          if (error instanceof ManuscriptError) return reply(error.status, { error: { code: error.code }, submissionId: error.submissionId });
+          if (error instanceof ApiError) { if (error.status === 429) headers.set("Retry-After", "60"); return reply(error.status, { error: { code: error.code } }); }
+          return reply(500, { error: { code: "internal_error" } });
+        }
       }
       if (request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() !== "application/json" || ![null, "identity"].includes(request.headers.get("Content-Encoding"))) return reply(415, { error: { code: "unsupported_media_type" } });
       try {

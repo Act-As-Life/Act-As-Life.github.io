@@ -10,7 +10,7 @@
     "dev": "wrangler dev --config wrangler.dev.jsonc --local --ip 127.0.0.1 --port 8787",
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/index.test.ts",
+    "test": "node --test test/*.test.ts",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {

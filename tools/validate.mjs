@@ -4,6 +4,9 @@ import { resolve, sep } from "node:path";
 
 export function validateScript(data) {
   const fail = message => { throw new Error(`${data.page.inputPath}: ${message}`); };
+  if (["contactEmail", "privateContact", "email", "turnstileToken", "licenceConfirmed", "submissionId", "objectKey"].some(key => Object.hasOwn(data, key))) fail("Private submission fields must not be added to public script metadata");
+  // Eleventy also supplies the existing public endpoint configuration as data.submission.
+  if (Object.hasOwn(data, "submission") && (!data.submission || typeof data.submission !== "object" || Object.keys(data.submission).some(key => !["endpoint", "local"].includes(key)))) fail("Private submission fields must not be added to public script metadata");
   if (typeof data.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(data.id)) fail("Provide a permanent, language-independent script id");
   for (const field of ["title", "author", "description", "scriptLanguage", "languageName", "genre"]) {
     if (typeof data[field] !== "string" || !data[field].trim()) fail(`Missing text field: ${field}`);

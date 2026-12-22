@@ -6,7 +6,7 @@
   "scripts": {
     "start": "eleventy --serve",
     "build": "node tools/clean.mjs && eleventy",
-    "check": "npm run build && node tools/check.mjs && node --test tools/language.test.mjs tools/interpretation.test.mjs tools/turnstile.test.mjs tools/submission.test.mjs tools/public-data.test.mjs"
+    "check": "npm run build && node tools/check.mjs && node --test tools/language.test.mjs tools/interpretation.test.mjs tools/turnstile.test.mjs tools/submission.test.mjs tools/public-data.test.mjs tools/manuscript.test.mjs"
   },
   "engines": {
     "node": ">=22"

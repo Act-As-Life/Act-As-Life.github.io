@@ -23,6 +23,7 @@ jobs:
         env:
           INTERPRETATION_API_ENDPOINT: ${{ vars.INTERPRETATION_API_ENDPOINT }}
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          MANUSCRIPT_MAX_FILE_BYTES: ${{ vars.MANUSCRIPT_MAX_FILE_BYTES }}
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

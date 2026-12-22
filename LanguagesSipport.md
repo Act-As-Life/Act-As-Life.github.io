@@ -26,3 +26,5 @@ Språk registreras i `src/_data/languages.json`. Vid ett nytt språk lägger du 
 `src/_data/pageVariants.js` genererar innehållsversioner, `src/script-pages.njk` manusversioner och `src/src.11tydata.js` sidmetadata. `src/assets/language.js` sköter språkvalet. Den gemensamma basmallen sätter HTML lang, canonical och hreflang. Manusets originalspråk används på själva manustexten.
 
 Kör `npm run check`. Det kontrollerar språkmetadata, länkar, ankaren, språkprefix och oförändrad manustext samt testar språkpreferenser, sparat val, direktlänkar och formulärets översatta besked.
+
+Manusinlämningen använder `manuscript` och `pages.manuscript` i samma översättningsfiler samt `nav.submitScript`. Sidan genereras under `/sv/submit-script/` och `/en/submit-script/`. Manusets originalspråk skickas separat och påverkas inte av gränssnittsspråket. Se [ManuscriptSubmission.md](ManuscriptSubmission.md).

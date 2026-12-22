@@ -24,6 +24,10 @@
     "interpretation": {
       "title": "Share your interpretation",
       "description": "Share a public recording of a script and an optional short text."
+    },
+    "manuscript": {
+      "title": "Submit a script",
+      "description": "Send a script to Act As Life for editorial review."
     }
   },
   "nav": {
@@ -34,7 +38,8 @@
     "label": "Main navigation",
     "skip": "Skip to content",
     "homeLabel": "Act As Life home",
-    "language": "Choose language"
+    "language": "Choose language",
+    "submitScript": "Submit a script"
   },
   "footer": {
     "about": "A small project about acting and scriptwriting.",
@@ -100,11 +105,7 @@
     "intro": "If you have a text or a filmed scene you’d like to add, here’s what to send.",
     "body": [
       "<h2>Send a script</h2>",
-      "<p>You can send in something you wrote, or a script you have permission to publish under an open licence. Include:</p>",
-      "<ul>\n<li>The title and the writer’s name.</li>\n<li>A short description, language and genre.</li>\n<li>The number of roles and approximate running time.</li>\n<li>A PDF and, if you have one, an editable version.</li>\n<li>The licence and the credit you want people to use.</li>\n</ul>",
-      "<p><a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a> is the suggested licence. Read its terms before choosing it. Each script can have its own licence.</p>",
-      "<p><a href=\"https://github.com/Act-As-Life/Act-As-Life.github.io/issues\">Open an issue on GitHub</a> with these details and the files, or links to them. If you’re comfortable editing repository files, you can send a pull request instead. Submissions are checked before they’re added to the site.</p>",
-      "<p>You’ll need a GitHub account to send a script this way.</p>",
+      "<p>Use the <a href=\"/en/submit-script/\">script submission form</a>. Send a PDF, Fountain, Markdown or text file and choose CC BY 4.0 or CC0 1.0. You do not need a GitHub account. Scripts are reviewed before any publication.</p>",
       "<h2 id=\"share-an-interpretation\">Share a recorded interpretation</h2>",
       "<p>Upload a publicly accessible recording to an external video platform. Open the script page and choose “Share your interpretation”. Send the link and, if you wish, a short text of up to 1,000 characters. You can mention the people involved in the text.</p>",
       "<p>The text is optional but recommended. The editors may edit it before publication. Please avoid private contact details. You do not need a GitHub account to submit.</p>",
@@ -233,5 +234,72 @@
     },
     "contactEmail": "Contact email",
     "contactEmailHint": "Optional. For questions from the editors about your interpretation. The address is kept in the private review issue and is not published."
+  },
+  "manuscript": {
+    "eyebrow": "Scripts",
+    "heading": "Submit a script",
+    "intro": "Have a script you would like to share? Send the file and a few details.",
+    "notice": "The script is reviewed before any publication. The file and contact address stay private during review.",
+    "required": "Fields marked * are required.",
+    "fields": "Your script",
+    "title": "Title",
+    "author": "Author",
+    "language": "Original language",
+    "languageHint": "Use a language code, such as sv, en or en-GB. The script’s language is separate from the website language.",
+    "description": "Short description (optional, but recommended)",
+    "descriptionHint": "Tell us briefly about the script. Maximum 1,000 characters.",
+    "email": "Contact email",
+    "emailHint": "The address is used only for editorial contact about this script. It is not published. No automatic confirmation email is sent.",
+    "file": "Script file",
+    "fileHint": "PDF, Fountain, Markdown or plain text. Text files must be UTF-8. Word files are not accepted.",
+    "licence": "Licence",
+    "byHint": "Others may share, adapt, perform and film the script, including commercially. They must credit the source and author and indicate changes.",
+    "cc0Hint": "You waive copyright to the extent allowed by law. Others may use and adapt the script without an attribution requirement.",
+    "legalText": "Read the full legal text",
+    "confirmation": "I have the right to publish this script under the licence I have selected.",
+    "submit": "Submit script",
+    "editorial": "The editors add genre, number of roles, approximate running time and other metadata before publication.",
+    "messages": {
+      "errorTitle": "Check these details",
+      "sending": "Submitting script…",
+      "success": "Thank you! Your script has been submitted for review. Submission ID: {submissionId}.",
+      "reference": "Use this submission ID when contacting us: {submissionId}.",
+      "errors": {
+        "title": "Enter a title using no more than 200 characters.",
+        "author": "Enter the author using no more than 300 characters.",
+        "language": "Enter a valid language code, such as sv or en.",
+        "description": "The description must be no more than 1,000 characters.",
+        "email": "Enter a valid email address using no more than 254 characters.",
+        "licence": "Choose CC BY 4.0 or CC0 1.0.",
+        "confirmation": "Confirm that you have the right to publish the script under the selected licence.",
+        "file": "Choose a non-empty PDF, Fountain, Markdown or text file.",
+        "fileSize": "The file exceeds the maximum size shown beside the file field.",
+        "turnstile": "Complete the security check. If it has expired, try it again.",
+        "privateContact": "Enter the contact address only in the email field, not in the title, author or description."
+      },
+      "turnstile": {
+        "loading": "The security check is loading.",
+        "verified": "The check is complete.",
+        "expired": "The check has expired. Complete a fresh check to try again.",
+        "failed": "The check failed or could not load. Please try again.",
+        "unconfigured": "The security check is not configured. Submissions are unavailable."
+      },
+      "submissionErrors": {
+        "notConfigured": "The receiving endpoint is not configured. Nothing has been sent.",
+        "validation": "Check the details and licence confirmation. Complete a fresh security check before retrying.",
+        "file": "The file could not be accepted. Check its format and that text files use UTF-8. Complete a fresh security check.",
+        "tooLarge": "The file or submission is too large. Check the maximum size shown beside the file field.",
+        "turnstile": "The security check was not accepted. Complete a fresh check and try again.",
+        "origin": "The receiving service does not allow requests from this website address. Contact us if the problem continues.",
+        "disabled": "Script submissions are temporarily closed. Please try again later.",
+        "capacity": "Many scripts are currently waiting for review. Please try again later.",
+        "rateLimited": "You have made several attempts in a short time. Please wait before trying again.",
+        "verificationUnavailable": "The security check could not be verified right now. Complete a fresh check before trying again.",
+        "unavailable": "The script could not be submitted right now. Your details are still here. Try later with a fresh security check.",
+        "unconfirmed": "We could not confirm the submission. The script may still have been received. Your details are still here. Contact us using the address in the footer before sending it again.",
+        "privateContact": "Enter the contact address only in the email field, not in the title, author or description."
+      }
+    },
+    "maxSize": "Maximum"
   }
 }
